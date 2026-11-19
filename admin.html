@@ -2897,7 +2897,7 @@
         const { error } = await sbClient.from('volunteers').update({
           status,
           admin_notes,
-          training_completed
+          safeguarding_agreed: training_completed
         }).eq('id', _activeVolunteerForNote);
 
         if (error) throw error;
@@ -2928,7 +2928,7 @@
       try {
         const { data: vols, error } = await sbClient
           .from('volunteers')
-          .select('tracking_id, full_name, email, phone, city, preferred_role, weekly_availability_hours, status, training_completed, admin_notes, created_at')
+          .select('tracking_id, full_name, email, phone, city, preferred_role, weekly_availability_hours, status, safeguarding_agreed, admin_notes, created_at')
           .order('created_at', { ascending: false });
 
         if (error) throw error;
@@ -2947,7 +2947,7 @@
           `"${(v.preferred_role || '').replace(/"/g, '""')}"`,
           `"${(v.weekly_availability_hours || '').replace(/"/g, '""')}"`,
           `"${v.status || ''}"`,
-          v.training_completed ? 'YES' : 'NO',
+          v.safeguarding_agreed ? 'YES' : 'NO',
           `"${(v.admin_notes || '').replace(/"/g, '""')}"`,
           `"${new Date(v.created_at).toISOString()}"`
         ]);
@@ -3166,11 +3166,11 @@
                 <div class="mt-2 text-xs text-slate-700 bg-slate-50/80 p-3 rounded-xl border border-slate-100 leading-relaxed max-w-2xl">
                   ${escapeHtml(c.message)}
                 </div>
-                ${c.admin_reply_note ? `
+                ${c.admin_notes ? `
                   <div class="mt-2 text-[11px] text-teal-900 bg-teal-50/60 p-2.5 rounded-xl border border-teal-200/60 flex items-start gap-1.5">
                     <span class="material-symbols-outlined text-sm text-teal-700 shrink-0">reply</span>
                     <div>
-                      <strong class="font-bold">Staff Resolution Note:</strong> ${escapeHtml(c.admin_reply_note)}
+                      <strong class="font-bold">Staff Resolution Note:</strong> ${escapeHtml(c.admin_notes)}
                     </div>
                   </div>
                 ` : ''}
@@ -3179,7 +3179,7 @@
                 <a href="mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Re: ' + (c.subject || 'Inquiry') + ' [' + c.tracking_id + ']')}" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold rounded-xl flex items-center gap-1 transition" title="Draft email to citizen">
                   <span class="material-symbols-outlined text-sm">mail</span> Email
                 </a>
-                <button onclick="openContactReplyModal('${c.tracking_id}', '${escapeHtml(c.full_name)}', '${escapeHtml(c.email)}', '${escapeHtml(c.subject || '')}', '${escapeHtml(c.message)}', '${c.status}', '${escapeHtml(c.admin_reply_note || '')}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition flex items-center gap-1">
+                <button onclick="openContactReplyModal('${c.tracking_id}', '${escapeHtml(c.full_name)}', '${escapeHtml(c.email)}', '${escapeHtml(c.subject || '')}', '${escapeHtml(c.message)}', '${c.status}', '${escapeHtml(c.admin_notes || '')}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition flex items-center gap-1">
                   <span class="material-symbols-outlined text-sm">edit</span> Manage Docket
                 </button>
                 <button onclick="updateContactStatusDirect('${c.tracking_id}', 'closed')" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold rounded-xl transition">
@@ -3229,7 +3229,7 @@
       btn.innerText = 'Saving...';
 
       const status = document.getElementById('contactReplyStatus').value;
-      const admin_reply_note = document.getElementById('contactReplyNote').value.trim();
+      const admin_notes = document.getElementById('contactReplyNote').value.trim();
 
       try {
         const token = currentSession?.access_token;
@@ -3242,7 +3242,7 @@
           body: JSON.stringify({
             tracking_id: _activeInquiryForReply,
             status,
-            admin_reply_note
+            admin_notes
           })
         });
         const data = await res.json();
@@ -3288,7 +3288,7 @@
       try {
         const { data: inquiries, error } = await sbClient
           .from('contact_inquiries')
-          .select('tracking_id, full_name, email, phone, subject, message, status, admin_reply_note, created_at')
+          .select('tracking_id, full_name, email, phone, subject, message, status, admin_notes, created_at')
           .order('created_at', { ascending: false });
 
         if (error) throw error;
@@ -3306,7 +3306,7 @@
           `"${(c.subject || '').replace(/"/g, '""')}"`,
           `"${(c.message || '').replace(/"/g, '""')}"`,
           `"${c.status || 'new'}"`,
-          `"${(c.admin_reply_note || '').replace(/"/g, '""')}"`,
+          `"${(c.admin_notes || '').replace(/"/g, '""')}"`,
           `"${new Date(c.created_at).toISOString()}"`
         ]);
 

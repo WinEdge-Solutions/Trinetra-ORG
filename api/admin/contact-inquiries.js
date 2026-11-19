@@ -18,7 +18,7 @@ module.exports = async function handler(req, res) {
       let query = supabaseAdmin
         .from('contact_inquiries')
         .select(
-          'tracking_id, full_name, email, phone, subject, message, status, created_at, admin_reply_note',
+          'tracking_id, full_name, email, phone, subject, message, status, created_at, admin_notes',
           { count: 'exact' }
         );
 
@@ -50,7 +50,7 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === 'PATCH') {
-    const { tracking_id, status, admin_reply_note } = req.body || {};
+    const { tracking_id, status, admin_notes, admin_reply_note } = req.body || {};
 
     if (!tracking_id) {
       return res.status(400).json({ success: false, error: 'tracking_id is required.' });
@@ -67,7 +67,8 @@ module.exports = async function handler(req, res) {
     try {
       const updates = {};
       if (status) updates.status = status;
-      if (admin_reply_note !== undefined) updates.admin_reply_note = admin_reply_note;
+      const noteToSave = admin_notes !== undefined ? admin_notes : admin_reply_note;
+      if (noteToSave !== undefined) updates.admin_notes = noteToSave;
 
       if (Object.keys(updates).length === 0) {
         return res.status(400).json({ success: false, error: 'No updatable fields provided.' });
@@ -90,7 +91,7 @@ module.exports = async function handler(req, res) {
         action: 'UPDATE_CONTACT_INQUIRY_STATUS',
         resourceType: 'contact_inquiries',
         resourceId: tracking_id,
-        metadata: { status, hasReplyNote: admin_reply_note !== undefined }
+        metadata: { status, hasReplyNote: noteToSave !== undefined }
       });
 
       return res.status(200).json({ success: true, inquiry: updated });

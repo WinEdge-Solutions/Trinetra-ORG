@@ -113,22 +113,133 @@
 
     /* Collapsed Sidebar Mode (Desktop) */
     .sidebar-collapsed {
-      width: 4.5rem !important;
+      width: 5rem !important; /* 80px */
+      min-width: 5rem !important;
+      transition: width 0.2s cubic-bezier(0.16, 1, 0.3, 1) !important;
     }
-    .sidebar-collapsed .sidebar-text,
-    .sidebar-collapsed .sidebar-badge,
-    .sidebar-collapsed .sidebar-header-text,
-    .sidebar-collapsed .sidebar-footer-text {
+    .sidebar-collapsed .sidebar-header {
+      padding: 0.75rem 0.5rem !important;
+    }
+    .sidebar-collapsed .sidebar-header-row {
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 0.5rem !important;
+    }
+    .sidebar-collapsed .sidebar-header-brand {
+      justify-content: center !important;
+      margin: 0 auto !important;
+    }
+    .sidebar-collapsed .sidebar-header-text {
+      display: none !important;
+    }
+    .sidebar-collapsed .sidebar-logo-box {
+      width: 2.25rem !important;
+      height: 2.25rem !important;
+      padding: 0.25rem !important;
+    }
+    .sidebar-collapsed .sidebar-header-actions {
+      justify-content: center !important;
+      width: 100% !important;
+    }
+    .sidebar-collapsed .sidebar-toggle-btn {
+      margin: 0 auto !important;
+      width: 2rem !important;
+      height: 2rem !important;
+    }
+
+    /* Hide section titles and labels inside nav */
+    .sidebar-collapsed .nav-section-title {
       display: none !important;
     }
     .sidebar-collapsed nav {
-      padding-left: 0.5rem !important;
-      padding-right: 0.5rem !important;
+      padding: 0.5rem 0.4rem !important;
+      overflow-x: hidden !important;
+      scrollbar-width: none !important;
     }
+    .sidebar-collapsed nav::-webkit-scrollbar {
+      display: none !important;
+    }
+
+    /* Button formatting in collapsed mode */
     .sidebar-collapsed .tab-btn {
       justify-content: center !important;
-      padding-left: 0.5rem !important;
-      padding-right: 0.5rem !important;
+      padding: 0.7rem 0.25rem !important;
+      border-radius: 1rem !important;
+      position: relative !important;
+    }
+    .sidebar-collapsed .tab-btn > div {
+      justify-content: center !important;
+      gap: 0 !important;
+      margin: 0 auto !important;
+    }
+    .sidebar-collapsed .tab-btn .nav-label,
+    .sidebar-collapsed .tab-btn .nav-badge,
+    .sidebar-collapsed .tab-btn > span {
+      display: none !important;
+    }
+
+    /* Small subtle notification indicator dot when unread badges exist */
+    .sidebar-collapsed #tab-sos:has(#badgeSos:not(.hidden))::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      right: 12px;
+      width: 8px;
+      height: 8px;
+      background-color: #DC2626;
+      border-radius: 9999px;
+      border: 2px solid #FFFFFF;
+    }
+    .sidebar-collapsed #tab-volunteers:has(#badgeVol:not(.hidden))::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      right: 12px;
+      width: 8px;
+      height: 8px;
+      background-color: #D97706;
+      border-radius: 9999px;
+      border: 2px solid #FFFFFF;
+    }
+    .sidebar-collapsed #tab-contacts:has(#badgeContacts:not(.hidden))::after {
+      content: '';
+      position: absolute;
+      top: 6px;
+      right: 12px;
+      width: 8px;
+      height: 8px;
+      background-color: #0D9488;
+      border-radius: 9999px;
+      border: 2px solid #FFFFFF;
+    }
+
+    /* Collapsed Sidebar Footer */
+    .sidebar-collapsed .sidebar-footer {
+      padding: 0.75rem 0.5rem !important;
+    }
+    .sidebar-collapsed .sidebar-footer-row {
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 0.5rem !important;
+      margin-bottom: 0.5rem !important;
+    }
+    .sidebar-collapsed .sidebar-footer-user {
+      display: none !important;
+    }
+    .sidebar-collapsed .sidebar-logout-btn {
+      margin: 0 auto !important;
+      width: 2.25rem !important;
+      height: 2.25rem !important;
+    }
+    .sidebar-collapsed .sidebar-website-text {
+      display: none !important;
+    }
+    .sidebar-collapsed .sidebar-website-btn {
+      padding: 0.5rem 0 !important;
+      width: 2.25rem !important;
+      height: 2.25rem !important;
+      margin: 0 auto !important;
+      justify-content: center !important;
     }
 
     /* Dark Mode Theme Overrides */
@@ -528,13 +639,13 @@
       <div class="flex flex-col lg:flex-row gap-6 items-start">
 
         <!-- LEFT SIDEBAR NAVIGATION -->
-        <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200/90 shadow-2xl flex flex-col justify-between transform -translate-x-full transition-transform duration-300 ease-in-out shrink-0 lg:sticky lg:top-20 lg:z-20 lg:self-start lg:translate-x-0 lg:w-64 xl:w-72 lg:h-[calc(100vh-6rem)] lg:rounded-3xl lg:border lg:border-slate-200/90 lg:shadow-xs overflow-hidden">
+        <aside id="adminSidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200/90 shadow-2xl flex flex-col justify-between transform -translate-x-full transition-all duration-300 ease-in-out shrink-0 lg:sticky lg:top-20 lg:z-20 lg:self-start lg:translate-x-0 lg:w-64 xl:w-72 lg:h-[calc(100vh-6rem)] lg:rounded-3xl lg:border lg:border-slate-200/90 lg:shadow-xs overflow-hidden">
           
           <!-- Sidebar Header -->
-          <div class="p-4 sm:p-5 border-b border-slate-100 bg-amber-50/50">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 rounded-2xl bg-white border border-amber-200 flex items-center justify-center p-1.5 shadow-2xs shrink-0">
+          <div class="sidebar-header p-4 sm:p-5 border-b border-slate-100 bg-amber-50/50">
+            <div class="sidebar-header-row flex items-center justify-between">
+              <div class="sidebar-header-brand flex items-center gap-2.5 min-w-0">
+                <div class="sidebar-logo-box w-10 h-10 rounded-2xl bg-white border border-amber-200 flex items-center justify-center p-1.5 shadow-2xs shrink-0">
                   <img src="logo-symbol.webp" alt="TGF" class="w-full h-full object-contain">
                 </div>
                 <div class="sidebar-header-text min-w-0">
@@ -542,11 +653,11 @@
                   <p class="text-[9.5px] text-deep-orange font-bold uppercase tracking-wider truncate">Admin Workspace</p>
                 </div>
               </div>
-              <div class="flex items-center gap-1">
-                <button type="button" onclick="toggleSidebarCollapse()" class="hidden lg:flex w-7 h-7 rounded-lg bg-white hover:bg-amber-100 text-slate-600 hover:text-deep-orange items-center justify-center border border-slate-200/80 transition shadow-2xs" title="Collapse/Expand sidebar">
+              <div class="sidebar-header-actions flex items-center gap-1">
+                <button type="button" onclick="toggleSidebarCollapse()" class="sidebar-toggle-btn hidden lg:flex w-7 h-7 rounded-lg bg-white hover:bg-amber-100 text-slate-600 hover:text-deep-orange items-center justify-center border border-slate-200/80 transition shadow-2xs shrink-0" title="Collapse/Expand sidebar">
                   <span id="sidebarCollapseIcon" class="material-symbols-outlined text-base">first_page</span>
                 </button>
-                <button type="button" onclick="closeMobileAdminSidebar()" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                <button type="button" onclick="closeMobileAdminSidebar()" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center shrink-0">
                   <span class="material-symbols-outlined text-lg">close</span>
                 </button>
               </div>
@@ -555,112 +666,112 @@
 
           <!-- Vertical Nav Menu Items -->
           <nav class="flex-1 p-3 space-y-1 overflow-y-auto" aria-label="Admin Navigation Tabs">
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 py-1">Operations</div>
+            <div class="nav-section-title text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 py-1">Operations</div>
 
-            <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 active-tab transition flex items-center justify-between group">
+            <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 active-tab transition flex items-center justify-between group" title="Operations Overview">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg group-hover:scale-105 transition-transform">dashboard</span>
-                <span>Overview</span>
+                <span class="material-symbols-outlined text-lg group-hover:scale-105 transition-transform shrink-0">dashboard</span>
+                <span class="nav-label">Overview</span>
               </div>
             </button>
 
-            <button onclick="switchTab('sos')" id="tab-sos" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group">
+            <button onclick="switchTab('sos')" id="tab-sos" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Crisis SOS Triage">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-red-600 group-hover:scale-105 transition-transform">emergency</span>
-                <span>Crisis SOS Triage</span>
+                <span class="material-symbols-outlined text-lg text-red-600 group-hover:scale-105 transition-transform shrink-0">emergency</span>
+                <span class="nav-label">Crisis SOS Triage</span>
               </div>
-              <span id="badgeSos" class="hidden px-2 py-0.5 text-[10px] bg-red-600 text-white rounded-full font-extrabold">0</span>
+              <span id="badgeSos" class="nav-badge hidden px-2 py-0.5 text-[10px] bg-red-600 text-white rounded-full font-extrabold">0</span>
             </button>
 
-            <button onclick="switchTab('volunteers')" id="tab-volunteers" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group">
+            <button onclick="switchTab('volunteers')" id="tab-volunteers" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Volunteers CRM">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-amber-700 group-hover:scale-105 transition-transform">volunteer_activism</span>
-                <span>Volunteers CRM</span>
+                <span class="material-symbols-outlined text-lg text-amber-700 group-hover:scale-105 transition-transform shrink-0">volunteer_activism</span>
+                <span class="nav-label">Volunteers CRM</span>
               </div>
-              <span id="badgeVol" class="hidden px-2 py-0.5 text-[10px] bg-amber-600 text-white rounded-full font-extrabold">0</span>
+              <span id="badgeVol" class="nav-badge hidden px-2 py-0.5 text-[10px] bg-amber-600 text-white rounded-full font-extrabold">0</span>
             </button>
 
             <button onclick="switchTab('donations')" id="tab-donations" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Donations Register">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-emerald-700 group-hover:scale-105 transition-transform">receipt_long</span>
-                <span class="sidebar-text">Donations &amp; 80G</span>
+                <span class="material-symbols-outlined text-lg text-emerald-700 group-hover:scale-105 transition-transform shrink-0">receipt_long</span>
+                <span class="nav-label">Donations &amp; 80G</span>
               </div>
             </button>
 
             <button onclick="switchTab('contacts')" id="tab-contacts" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Citizen Inquiries CRM">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-teal-700 group-hover:scale-105 transition-transform">mail</span>
-                <span class="sidebar-text">Contact Inquiries</span>
+                <span class="material-symbols-outlined text-lg text-teal-700 group-hover:scale-105 transition-transform shrink-0">mail</span>
+                <span class="nav-label">Contact Inquiries</span>
               </div>
-              <span id="badgeContacts" class="sidebar-badge hidden px-2 py-0.5 text-[10px] bg-teal-600 text-white rounded-full font-extrabold">0</span>
+              <span id="badgeContacts" class="nav-badge hidden px-2 py-0.5 text-[10px] bg-teal-600 text-white rounded-full font-extrabold">0</span>
             </button>
 
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 pt-3 py-1">Content Management</div>
+            <div class="nav-section-title text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 pt-3 py-1">Content Management</div>
 
-            <button onclick="switchTab('ourwork')" id="tab-ourwork" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group">
+            <button onclick="switchTab('ourwork')" id="tab-ourwork" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Our Work CMS">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-amber-700 group-hover:scale-105 transition-transform">handyman</span>
-                <span>Our Work CMS</span>
+                <span class="material-symbols-outlined text-lg text-amber-700 group-hover:scale-105 transition-transform shrink-0">handyman</span>
+                <span class="nav-label">Our Work CMS</span>
               </div>
-              <span class="px-1.5 py-0.5 text-[9px] bg-amber-100 text-amber-900 rounded font-bold uppercase">6 Pillars</span>
+              <span class="nav-badge px-1.5 py-0.5 text-[9px] bg-amber-100 text-amber-900 rounded font-bold uppercase">6 Pillars</span>
             </button>
 
-            <button onclick="switchTab('schemes')" id="tab-schemes" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group">
+            <button onclick="switchTab('schemes')" id="tab-schemes" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Government Schemes CMS">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-indigo-700 group-hover:scale-105 transition-transform">policy</span>
-                <span>Schemes CMS</span>
+                <span class="material-symbols-outlined text-lg text-indigo-700 group-hover:scale-105 transition-transform shrink-0">policy</span>
+                <span class="nav-label">Schemes CMS</span>
               </div>
-              <span id="statSchemesNav" class="px-1.5 py-0.5 text-[9px] bg-indigo-50 text-indigo-900 rounded font-bold">6</span>
+              <span id="statSchemesNav" class="nav-badge px-1.5 py-0.5 text-[9px] bg-indigo-50 text-indigo-900 rounded font-bold">6</span>
             </button>
 
-            <button onclick="switchTab('stories')" id="tab-stories" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group">
+            <button onclick="switchTab('stories')" id="tab-stories" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Field Stories CMS">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-orange-700 group-hover:scale-105 transition-transform">auto_stories</span>
-                <span>Stories CMS</span>
+                <span class="material-symbols-outlined text-lg text-orange-700 group-hover:scale-105 transition-transform shrink-0">auto_stories</span>
+                <span class="nav-label">Stories CMS</span>
               </div>
-              <span id="statStoriesNav" class="px-1.5 py-0.5 text-[9px] bg-orange-50 text-orange-900 rounded font-bold">CMS</span>
+              <span id="statStoriesNav" class="nav-badge px-1.5 py-0.5 text-[9px] bg-orange-50 text-orange-900 rounded font-bold">CMS</span>
             </button>
 
-            <button onclick="switchTab('media')" id="tab-media" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group">
+            <button onclick="switchTab('media')" id="tab-media" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Cloudinary Media Vault">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-sky-700 group-hover:scale-105 transition-transform">cloud_upload</span>
-                <span>Media Vault</span>
+                <span class="material-symbols-outlined text-lg text-sky-700 group-hover:scale-105 transition-transform shrink-0">cloud_upload</span>
+                <span class="nav-label">Media Vault</span>
               </div>
             </button>
 
-            <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 pt-3 py-1" id="sectionSecurityHeader">Governance</div>
+            <div class="nav-section-title text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 pt-3 py-1" id="sectionSecurityHeader">Governance</div>
 
             <button onclick="switchTab('security')" id="tab-security" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group hidden" title="Governance & Access">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-red-700 group-hover:scale-105 transition-transform">admin_panel_settings</span>
-                <span class="sidebar-text">Security &amp; Access</span>
+                <span class="material-symbols-outlined text-lg text-red-700 group-hover:scale-105 transition-transform shrink-0">admin_panel_settings</span>
+                <span class="nav-label">Security &amp; Access</span>
               </div>
-              <span class="sidebar-badge px-1.5 py-0.5 text-[9px] bg-red-100 text-red-900 rounded font-extrabold">SUPER</span>
+              <span class="nav-badge px-1.5 py-0.5 text-[9px] bg-red-100 text-red-900 rounded font-extrabold">SUPER</span>
             </button>
 
             <button onclick="switchTab('auditlog')" id="tab-auditlog" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group hidden" title="System Audit Trail">
               <div class="flex items-center gap-2.5">
-                <span class="material-symbols-outlined text-lg text-purple-700 group-hover:scale-105 transition-transform">history</span>
-                <span class="sidebar-text">Audit Trail</span>
+                <span class="material-symbols-outlined text-lg text-purple-700 group-hover:scale-105 transition-transform shrink-0">history</span>
+                <span class="nav-label">Audit Trail</span>
               </div>
-              <span class="sidebar-badge px-1.5 py-0.5 text-[9px] bg-purple-100 text-purple-900 rounded font-extrabold">LOGS</span>
+              <span class="nav-badge px-1.5 py-0.5 text-[9px] bg-purple-100 text-purple-900 rounded font-extrabold">LOGS</span>
             </button>
           </nav>
 
           <!-- Sidebar Bottom User Profile Card -->
-          <div class="p-3.5 border-t border-slate-100 bg-slate-50/80">
-            <div class="flex items-center justify-between gap-2 mb-2.5">
-              <div onclick="openAdminProfile()" class="min-w-0 cursor-pointer hover:bg-amber-50/80 p-1.5 rounded-xl transition flex-1 group" title="Click to view administrator profile">
+          <div class="sidebar-footer p-3.5 border-t border-slate-100 bg-slate-50/80">
+            <div class="sidebar-footer-row flex items-center justify-between gap-2 mb-2.5">
+              <div onclick="openAdminProfile()" class="sidebar-footer-user min-w-0 cursor-pointer hover:bg-amber-50/80 p-1.5 rounded-xl transition flex-1 group" title="Click to view administrator profile">
                 <p id="sidebarAdminName" class="text-xs font-bold text-slate-900 group-hover:text-deep-orange truncate">Administrator</p>
                 <span id="sidebarAdminRole" class="text-[9.5px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 inline-block mt-0.5">Admin</span>
               </div>
-              <button onclick="handleLogout()" class="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-700 border border-slate-200 transition shrink-0 shadow-2xs" title="Sign Out">
+              <button onclick="handleLogout()" class="sidebar-logout-btn p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-700 border border-slate-200 transition shrink-0 shadow-2xs" title="Sign Out">
                 <span class="material-symbols-outlined text-base">logout</span>
               </button>
             </div>
-            <a href="index.html" target="_blank" class="sidebar-footer-text w-full py-1.5 px-2.5 bg-white hover:bg-amber-50 text-slate-600 hover:text-deep-orange border border-slate-200 rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs">
-              <span class="material-symbols-outlined text-xs">open_in_new</span>
-              <span>View Public Website</span>
+            <a href="index.html" target="_blank" class="sidebar-website-btn w-full py-1.5 px-2.5 bg-white hover:bg-amber-50 text-slate-600 hover:text-deep-orange border border-slate-200 rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs" title="View Public Website">
+              <span class="material-symbols-outlined text-xs shrink-0">open_in_new</span>
+              <span class="sidebar-website-text">View Public Website</span>
             </a>
           </div>
 

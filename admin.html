@@ -14,6 +14,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     tailwind.config = {
+      darkMode: 'class',
       theme: {
         extend: {
           colors: {
@@ -57,9 +58,332 @@
     #adminSidebar nav::-webkit-scrollbar-thumb:hover {
       background: #CBD5E1;
     }
+
+    /* Toast Notification System */
+    #toastContainer {
+      position: fixed;
+      bottom: 1.5rem;
+      right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.6rem;
+      pointer-events: none;
+      max-width: 26rem;
+      width: calc(100% - 2rem);
+    }
+    .toast-item {
+      pointer-events: auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 0.85rem 1rem;
+      border-radius: 1rem;
+      box-shadow: 0 10px 25px -5px rgba(0,0,0,0.15), 0 8px 10px -6px rgba(0,0,0,0.1);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      border-width: 1px;
+      animation: toastSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      transition: all 0.25s ease;
+    }
+    @keyframes toastSlideIn {
+      from { transform: translateX(110%); opacity: 0; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    @keyframes toastSlideOut {
+      from { transform: translateX(0); opacity: 1; }
+      to { transform: translateX(110%); opacity: 0; }
+    }
+
+    /* Custom Confirm Dialog */
+    #confirmDialog {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    #confirmDialog.active {
+      display: flex;
+    }
+
+    /* Collapsed Sidebar Mode (Desktop) */
+    .sidebar-collapsed {
+      width: 4.5rem !important;
+    }
+    .sidebar-collapsed .sidebar-text,
+    .sidebar-collapsed .sidebar-badge,
+    .sidebar-collapsed .sidebar-header-text,
+    .sidebar-collapsed .sidebar-footer-text {
+      display: none !important;
+    }
+    .sidebar-collapsed nav {
+      padding-left: 0.5rem !important;
+      padding-right: 0.5rem !important;
+    }
+    .sidebar-collapsed .tab-btn {
+      justify-content: center !important;
+      padding-left: 0.5rem !important;
+      padding-right: 0.5rem !important;
+    }
+
+    /* Dark Mode Theme Overrides */
+    html.dark {
+      color-scheme: dark;
+    }
+    html.dark body {
+      background-color: #0B1120 !important;
+      color: #E2E8F0 !important;
+    }
+    html.dark header {
+      background-color: #070B14 !important;
+      border-color: #1E293B !important;
+    }
+    html.dark aside#adminSidebar {
+      background-color: #0F172A !important;
+      border-color: #1E293B !important;
+    }
+    html.dark .bg-white {
+      background-color: #0F172A !important;
+      border-color: #1E293B !important;
+      color: #F1F5F9 !important;
+    }
+    html.dark .bg-warm-bg {
+      background-color: #0B1120 !important;
+    }
+    html.dark .bg-slate-50,
+    html.dark .bg-amber-50\/50,
+    html.dark .bg-amber-50\/60 {
+      background-color: #141E33 !important;
+    }
+    html.dark .text-slate-900 {
+      color: #F8FAFC !important;
+    }
+    html.dark .text-slate-800 {
+      color: #F1F5F9 !important;
+    }
+    html.dark .text-slate-700 {
+      color: #CBD5E1 !important;
+    }
+    html.dark .text-slate-600 {
+      color: #94A3B8 !important;
+    }
+    html.dark .border-slate-100,
+    html.dark .border-slate-200,
+    html.dark .border-amber-100 {
+      border-color: #1E293B !important;
+    }
+    html.dark input,
+    html.dark select,
+    html.dark textarea {
+      background-color: #141E33 !important;
+      border-color: #334155 !important;
+      color: #F1F5F9 !important;
+    }
+    html.dark .mobile-bottom-nav {
+      background-color: #0F172A !important;
+      border-color: #1E293B !important;
+    }
   </style>
 </head>
 <body class="bg-warm-bg text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toastContainer"></div>
+
+  <!-- Custom Accessible Confirm Dialog -->
+  <div id="confirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-sm w-full p-6 border border-slate-200 transform transition-all animate-[scaleIn_0.2s_ease]">
+      <div class="flex items-center gap-3 mb-3">
+        <div id="confirmIconWrapper" class="w-10 h-10 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center shrink-0">
+          <span id="confirmIcon" class="material-symbols-outlined text-2xl">warning</span>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="text-base font-bold text-slate-900 leading-tight">Confirm Action</h3>
+          <p class="text-[11px] text-slate-400">Irreversible operational action</p>
+        </div>
+      </div>
+      <p id="confirmMessage" class="text-xs text-slate-600 mb-5 leading-relaxed pl-1"></p>
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button id="confirmCancel" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition">Cancel</button>
+        <button id="confirmOk" class="px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-xs transition">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Global Command Palette Search Overlay -->
+  <div id="searchPalette" class="hidden fixed inset-0 z-[9997] bg-slate-900/60 backdrop-blur-sm flex items-start justify-center pt-20 sm:pt-28 px-4" onclick="if(event.target===this)closeGlobalSearch()">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl border border-slate-200 overflow-hidden transform transition-all">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-slate-100">
+        <span class="material-symbols-outlined text-deep-orange text-2xl">search</span>
+        <input id="globalSearchInput" type="text" placeholder="Search SOS dockets, volunteer names, stories, schemes, inquiries..." oninput="debounceGlobalSearch()" class="flex-1 text-sm outline-none text-slate-900 placeholder-slate-400 bg-transparent font-medium">
+        <button onclick="closeGlobalSearch()" class="px-2 py-1 text-[11px] text-slate-400 hover:text-slate-600 border border-slate-200 rounded-lg flex items-center gap-1">
+          <kbd class="font-mono">ESC</kbd>
+        </button>
+      </div>
+      <div id="globalSearchResults" class="max-h-96 overflow-y-auto p-3 space-y-1 divide-y divide-slate-50">
+        <div class="text-center py-10 text-slate-400 text-xs">
+          <span class="material-symbols-outlined text-3xl mb-1 block opacity-50">travel_explore</span>
+          Type at least 2 characters to search across all operational records
+        </div>
+      </div>
+      <div class="px-5 py-2.5 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+        <span>Quick navigation across all modules</span>
+        <span>Press <kbd class="px-1.5 py-0.5 bg-white border border-slate-200 rounded text-[10px]">Esc</kbd> to close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Story Reader Live Preview Modal -->
+  <div id="storyPreviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)closeStoryPreview()">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 shadow-2xl relative border border-slate-100">
+      <button onclick="closeStoryPreview()" class="absolute top-5 right-5 text-slate-400 hover:text-slate-700 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center transition">
+        <span class="material-symbols-outlined text-lg">close</span>
+      </button>
+      <div id="storyPreviewContent" class="space-y-4"></div>
+    </div>
+  </div>
+
+  <!-- Volunteer Interview / Admin Note Modal -->
+  <div id="volunteerNoteModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)closeVolunteerNoteModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-amber-700 text-2xl">edit_note</span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900" id="volNoteTitle">Volunteer Interview & Coordinator Notes</h3>
+            <p class="text-[11px] text-slate-400" id="volNoteSubtitle">Record verification stages and field readiness</p>
+          </div>
+        </div>
+        <button onclick="closeVolunteerNoteModal()" class="text-slate-400 hover:text-slate-600"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status Stage:</label>
+          <select id="volNoteStatus" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl">
+            <option value="new">New / Unreviewed</option>
+            <option value="contacted">Contacted / Interview Scheduled</option>
+            <option value="under_review">Under Background Review</option>
+            <option value="approved">Approved & Onboarded</option>
+            <option value="rejected">Rejected</option>
+          </select>
+        </div>
+        <div class="flex items-center gap-2 pt-1">
+          <input type="checkbox" id="volNoteTraining" class="w-4 h-4 text-deep-orange rounded border-slate-300">
+          <label for="volNoteTraining" class="text-xs font-semibold text-slate-700">Safeguarding & POCSO Training Completed</label>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Internal Coordinator Notes:</label>
+          <textarea id="volNoteText" rows="4" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl" placeholder="Add interview feedback, verified identity documents, deployment location..."></textarea>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeVolunteerNoteModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+        <button id="btnSaveVolNote" onclick="saveVolunteerNote()" class="px-4 py-2 text-xs font-semibold bg-deep-orange hover:bg-deep-orange-hover text-white rounded-xl shadow-xs">Save Updates</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact Inquiry Reply & Status Modal -->
+  <div id="contactReplyModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)closeContactReplyModal()">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2">
+          <span class="material-symbols-outlined text-teal-700 text-2xl">mark_email_read</span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900" id="contactReplyTitle">Manage Contact Inquiry</h3>
+            <p class="text-[11px] text-slate-400" id="contactReplySubtitle">Citizen feedback & partnership request</p>
+          </div>
+        </div>
+        <button onclick="closeContactReplyModal()" class="text-slate-400 hover:text-slate-600"><span class="material-symbols-outlined">close</span></button>
+      </div>
+      <div class="space-y-3">
+        <div class="bg-slate-50 p-3 rounded-2xl text-xs space-y-1">
+          <p><strong class="text-slate-700">Citizen:</strong> <span id="contactReplyUser"></span></p>
+          <p><strong class="text-slate-700">Subject:</strong> <span id="contactReplySubject"></span></p>
+          <p><strong class="text-slate-700">Message:</strong></p>
+          <p id="contactReplyMessage" class="text-slate-600 italic bg-white p-2 rounded-xl border border-slate-200 mt-1 max-h-28 overflow-y-auto"></p>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Status:</label>
+          <select id="contactReplyStatus" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl">
+            <option value="new">New / Unreplied</option>
+            <option value="replied">Replied / Addressed</option>
+            <option value="closed">Closed / Archived</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Staff Reply / Resolution Note:</label>
+          <textarea id="contactReplyNote" rows="3" class="w-full text-xs p-2.5 border border-slate-300 rounded-xl" placeholder="Summarize response sent or next operational actions..."></textarea>
+        </div>
+      </div>
+      <div class="flex justify-between items-center pt-2 border-t border-slate-100">
+        <a id="contactDirectMailto" href="#" class="px-3 py-1.5 text-xs font-semibold bg-teal-50 text-teal-700 hover:bg-teal-100 rounded-xl flex items-center gap-1 transition">
+          <span class="material-symbols-outlined text-sm">mail</span> Open in Email Client
+        </a>
+        <div class="flex gap-2">
+          <button onclick="closeContactReplyModal()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Cancel</button>
+          <button id="btnSaveContactReply" onclick="saveContactReply()" class="px-4 py-2 text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white rounded-xl shadow-xs">Save Docket</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Profile Self-Service Modal -->
+  <div id="adminProfileModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4" onclick="if(event.target===this)closeAdminProfile()">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-10 h-10 rounded-2xl bg-amber-50 text-deep-orange flex items-center justify-center font-bold font-serif text-lg">
+            TGF
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Administrator Profile</h3>
+            <p class="text-[11px] text-slate-400">Security credentials & role scope</p>
+          </div>
+        </div>
+        <button onclick="closeAdminProfile()" class="text-slate-400 hover:text-slate-600"><span class="material-symbols-outlined">close</span></button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl">
+          <span class="text-slate-500 font-medium">Full Name:</span>
+          <span id="profName" class="font-bold text-slate-900">Administrator</span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl">
+          <span class="text-slate-500 font-medium">Email:</span>
+          <span id="profEmail" class="font-mono font-semibold text-slate-800"></span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl">
+          <span class="text-slate-500 font-medium">Assigned Role:</span>
+          <span id="profRole" class="px-2.5 py-0.5 rounded-full font-extrabold text-[10px] uppercase bg-amber-400 text-slate-950"></span>
+        </div>
+        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-2xl">
+          <span class="text-slate-500 font-medium">Session Status:</span>
+          <span class="flex items-center gap-1 text-emerald-700 font-bold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Active JWT Authenticated
+          </span>
+        </div>
+      </div>
+
+      <div class="p-4 bg-amber-50/70 border border-amber-200/80 rounded-2xl text-xs text-amber-950 space-y-2">
+        <p class="font-bold flex items-center gap-1"><span class="material-symbols-outlined text-sm">lock_reset</span> Password Management</p>
+        <p class="text-[11px] text-slate-600">Need to update your password? You can trigger an official password recovery link directly to your authorized email address.</p>
+        <button onclick="sendPasswordResetEmail()" class="w-full py-2 bg-deep-orange hover:bg-deep-orange-hover text-white font-bold rounded-xl text-xs transition flex items-center justify-center gap-1 shadow-2xs">
+          <span>Send Password Reset Email</span>
+        </button>
+      </div>
+
+      <div class="flex justify-end pt-2">
+        <button onclick="closeAdminProfile()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Close</button>
+      </div>
+    </div>
+  </div>
+
 
   <!-- TOP BAR -->
   <header class="bg-trust-indigo text-white border-b border-indigo-900 sticky top-0 z-40 shadow-sm">
@@ -209,18 +533,23 @@
           <!-- Sidebar Header -->
           <div class="p-4 sm:p-5 border-b border-slate-100 bg-amber-50/50">
             <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
                 <div class="w-10 h-10 rounded-2xl bg-white border border-amber-200 flex items-center justify-center p-1.5 shadow-2xs shrink-0">
                   <img src="logo-symbol.webp" alt="TGF" class="w-full h-full object-contain">
                 </div>
-                <div>
-                  <h2 class="text-xs font-extrabold text-slate-900 leading-tight tracking-tight uppercase">Trinetra Gargi</h2>
-                  <p class="text-[9.5px] text-deep-orange font-bold uppercase tracking-wider">Admin Workspace</p>
+                <div class="sidebar-header-text min-w-0">
+                  <h2 class="text-xs font-extrabold text-slate-900 leading-tight tracking-tight uppercase truncate">Trinetra Gargi</h2>
+                  <p class="text-[9.5px] text-deep-orange font-bold uppercase tracking-wider truncate">Admin Workspace</p>
                 </div>
               </div>
-              <button type="button" onclick="closeMobileAdminSidebar()" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
-                <span class="material-symbols-outlined text-lg">close</span>
-              </button>
+              <div class="flex items-center gap-1">
+                <button type="button" onclick="toggleSidebarCollapse()" class="hidden lg:flex w-7 h-7 rounded-lg bg-white hover:bg-amber-100 text-slate-600 hover:text-deep-orange items-center justify-center border border-slate-200/80 transition shadow-2xs" title="Collapse/Expand sidebar">
+                  <span id="sidebarCollapseIcon" class="material-symbols-outlined text-base">first_page</span>
+                </button>
+                <button type="button" onclick="closeMobileAdminSidebar()" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center">
+                  <span class="material-symbols-outlined text-lg">close</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -251,11 +580,19 @@
               <span id="badgeVol" class="hidden px-2 py-0.5 text-[10px] bg-amber-600 text-white rounded-full font-extrabold">0</span>
             </button>
 
-            <button onclick="switchTab('donations')" id="tab-donations" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group">
+            <button onclick="switchTab('donations')" id="tab-donations" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Donations Register">
               <div class="flex items-center gap-2.5">
                 <span class="material-symbols-outlined text-lg text-emerald-700 group-hover:scale-105 transition-transform">receipt_long</span>
-                <span>Donations &amp; 80G</span>
+                <span class="sidebar-text">Donations &amp; 80G</span>
               </div>
+            </button>
+
+            <button onclick="switchTab('contacts')" id="tab-contacts" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group" title="Citizen Inquiries CRM">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-lg text-teal-700 group-hover:scale-105 transition-transform">mail</span>
+                <span class="sidebar-text">Contact Inquiries</span>
+              </div>
+              <span id="badgeContacts" class="sidebar-badge hidden px-2 py-0.5 text-[10px] bg-teal-600 text-white rounded-full font-extrabold">0</span>
             </button>
 
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 pt-3 py-1">Content Management</div>
@@ -293,27 +630,35 @@
 
             <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-3 pt-3 py-1" id="sectionSecurityHeader">Governance</div>
 
-            <button onclick="switchTab('security')" id="tab-security" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group hidden">
+            <button onclick="switchTab('security')" id="tab-security" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group hidden" title="Governance & Access">
               <div class="flex items-center gap-2.5">
                 <span class="material-symbols-outlined text-lg text-red-700 group-hover:scale-105 transition-transform">admin_panel_settings</span>
-                <span>Security &amp; Access</span>
+                <span class="sidebar-text">Security &amp; Access</span>
               </div>
-              <span class="px-1.5 py-0.5 text-[9px] bg-red-100 text-red-900 rounded font-extrabold">SUPER</span>
+              <span class="sidebar-badge px-1.5 py-0.5 text-[9px] bg-red-100 text-red-900 rounded font-extrabold">SUPER</span>
+            </button>
+
+            <button onclick="switchTab('auditlog')" id="tab-auditlog" class="tab-btn w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-amber-50 transition flex items-center justify-between group hidden" title="System Audit Trail">
+              <div class="flex items-center gap-2.5">
+                <span class="material-symbols-outlined text-lg text-purple-700 group-hover:scale-105 transition-transform">history</span>
+                <span class="sidebar-text">Audit Trail</span>
+              </div>
+              <span class="sidebar-badge px-1.5 py-0.5 text-[9px] bg-purple-100 text-purple-900 rounded font-extrabold">LOGS</span>
             </button>
           </nav>
 
           <!-- Sidebar Bottom User Profile Card -->
           <div class="p-3.5 border-t border-slate-100 bg-slate-50/80">
             <div class="flex items-center justify-between gap-2 mb-2.5">
-              <div class="min-w-0">
-                <p id="sidebarAdminName" class="text-xs font-bold text-slate-900 truncate">Administrator</p>
+              <div onclick="openAdminProfile()" class="min-w-0 cursor-pointer hover:bg-amber-50/80 p-1.5 rounded-xl transition flex-1 group" title="Click to view administrator profile">
+                <p id="sidebarAdminName" class="text-xs font-bold text-slate-900 group-hover:text-deep-orange truncate">Administrator</p>
                 <span id="sidebarAdminRole" class="text-[9.5px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 inline-block mt-0.5">Admin</span>
               </div>
               <button onclick="handleLogout()" class="p-2 rounded-xl bg-white hover:bg-red-50 text-slate-500 hover:text-red-700 border border-slate-200 transition shrink-0 shadow-2xs" title="Sign Out">
                 <span class="material-symbols-outlined text-base">logout</span>
               </button>
             </div>
-            <a href="index.html" target="_blank" class="w-full py-1.5 px-2.5 bg-white hover:bg-amber-50 text-slate-600 hover:text-deep-orange border border-slate-200 rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs">
+            <a href="index.html" target="_blank" class="sidebar-footer-text w-full py-1.5 px-2.5 bg-white hover:bg-amber-50 text-slate-600 hover:text-deep-orange border border-slate-200 rounded-xl text-[11px] font-semibold transition flex items-center justify-center gap-1.5 shadow-2xs">
               <span class="material-symbols-outlined text-xs">open_in_new</span>
               <span>View Public Website</span>
             </a>
@@ -393,69 +738,151 @@
             </div>
           </div>
         </div>
+
+        <!-- RECENT ACTIVITY FEED -->
+        <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <div class="w-9 h-9 rounded-2xl bg-amber-50 text-deep-orange flex items-center justify-center border border-amber-200/60 shadow-2xs">
+                <span class="material-symbols-outlined text-xl">insights</span>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Live Operations Activity Stream</h3>
+                <p class="text-[11px] text-slate-500">Real-time consolidated actions across SOS, volunteers, donations & inquiries</p>
+              </div>
+            </div>
+            <button onclick="loadActivityFeed()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-semibold flex items-center gap-1 transition">
+              <span class="material-symbols-outlined text-sm">refresh</span> Refresh Stream
+            </button>
+          </div>
+          <div id="activityFeedList" class="space-y-2">
+            <div class="text-center py-8 text-slate-400 text-xs">Loading operational activity stream...</div>
+          </div>
+        </div>
       </div>
 
       <!-- TAB 2: SOS TRIAGE -->
       <div id="content-sos" class="tab-content hidden space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-amber-100">
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Status:</label>
-            <select id="filterSosStatus" onchange="loadSosReports()" class="text-sm px-3 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-deep-orange">
-              <option value="all">All Statuses</option>
-              <option value="new" selected>New / Unreviewed</option>
-              <option value="under_investigation">Under Investigation</option>
-              <option value="escalated">Escalated to CWC/Police</option>
-              <option value="resolved">Resolved</option>
-            </select>
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-amber-100 shadow-2xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Status:</label>
+              <select id="filterSosStatus" onchange="sosPage=1;loadSosReports()" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-deep-orange bg-white font-medium">
+                <option value="all">All Statuses</option>
+                <option value="new" selected>New / Unreviewed</option>
+                <option value="under_investigation">Under Investigation</option>
+                <option value="escalated">Escalated to CWC/Police</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Category:</label>
+              <select id="filterSosCategory" onchange="sosPage=1;loadSosReports()" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-deep-orange bg-white font-medium">
+                <option value="all">All Categories</option>
+                <option value="child-abuse">Child Abuse (Critical)</option>
+                <option value="domestic-violence">Domestic Violence (High)</option>
+                <option value="child-labour">Child Labour (Priority)</option>
+                <option value="out-of-school">Out of School (Medium)</option>
+                <option value="severe-hunger">Severe Hunger (Urgent)</option>
+                <option value="other">Other Incident</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="text" id="searchSos" placeholder="Search docket or district..." oninput="debounceSosSearch()" class="text-xs px-3 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-deep-orange w-36 sm:w-44">
+            </div>
+            <div class="flex items-center gap-1 text-[11px] text-slate-500">
+              <input type="date" id="sosDtFrom" onchange="sosPage=1;loadSosReports()" class="text-[11px] px-2 py-1 border border-slate-300 rounded-lg">
+              <span>to</span>
+              <input type="date" id="sosDtTo" onchange="sosPage=1;loadSosReports()" class="text-[11px] px-2 py-1 border border-slate-300 rounded-lg">
+            </div>
           </div>
-          <button onclick="loadSosReports()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl flex items-center gap-1 transition">
-            <span class="material-symbols-outlined text-base">refresh</span> Refresh
-          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="exportSosCsv()" class="px-3 py-1.5 text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold rounded-xl flex items-center gap-1 transition shadow-2xs" title="Export CSV for legal escalation">
+              <span class="material-symbols-outlined text-sm">download</span> Export CSV
+            </button>
+            <button onclick="loadSosReports()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl flex items-center gap-1 transition">
+              <span class="material-symbols-outlined text-sm">refresh</span> Refresh
+            </button>
+          </div>
         </div>
 
         <div id="sosListContainer" class="space-y-3">
           <div class="text-center py-12 text-slate-400">Loading SOS distress records...</div>
         </div>
+
+        <!-- SOS Pagination -->
+        <div id="sosPagination" class="flex items-center justify-center gap-2 py-3"></div>
       </div>
 
       <!-- TAB 3: VOLUNTEERS CRM -->
       <div id="content-volunteers" class="tab-content hidden space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-amber-100">
-          <div class="flex items-center gap-2">
-            <label class="text-xs font-bold uppercase tracking-wider text-slate-500">Filter:</label>
-            <select id="filterVolStatus" onchange="loadVolunteers()" class="text-sm px-3 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-deep-orange">
-              <option value="all">All Applications</option>
-              <option value="new" selected>New</option>
-              <option value="under_review">Under Review</option>
-              <option value="approved">Approved</option>
-              <option value="rejected">Rejected</option>
-            </select>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-amber-100 shadow-2xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Filter:</label>
+              <select id="filterVolStatus" onchange="volPage=1;loadVolunteers()" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-deep-orange bg-white font-medium">
+                <option value="all">All Applications</option>
+                <option value="new" selected>New</option>
+                <option value="contacted">Contacted / Interview</option>
+                <option value="under_review">Under Review</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="text" id="searchVol" placeholder="Search name, phone, city..." oninput="debounceVolSearch()" class="text-xs px-3 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-deep-orange w-44 sm:w-56">
+            </div>
           </div>
-          <button onclick="loadVolunteers()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl flex items-center gap-1 transition">
-            <span class="material-symbols-outlined text-base">refresh</span> Refresh
-          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="exportVolunteersCsv()" class="px-3 py-1.5 text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold rounded-xl flex items-center gap-1 transition shadow-2xs" title="Export volunteer roster">
+              <span class="material-symbols-outlined text-sm">download</span> Export CSV
+            </button>
+            <button onclick="loadVolunteers()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl flex items-center gap-1 transition">
+              <span class="material-symbols-outlined text-sm">refresh</span> Refresh
+            </button>
+          </div>
         </div>
 
         <div id="volunteersListContainer" class="space-y-3">
           <div class="text-center py-12 text-slate-400">Loading volunteer pipeline...</div>
         </div>
+
+        <!-- Volunteer Pagination -->
+        <div id="volPagination" class="flex items-center justify-center gap-2 py-3"></div>
       </div>
 
       <!-- TAB 4: DONATIONS -->
       <div id="content-donations" class="tab-content hidden space-y-4">
-        <div class="flex items-center justify-between bg-white p-4 rounded-2xl border border-amber-100">
-          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
-            <span class="material-symbols-outlined text-emerald-600">account_balance_wallet</span>
-            Statutory Donation Register (80G Compliance)
-          </h3>
-          <button onclick="loadDonations()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl flex items-center gap-1 transition">
-            <span class="material-symbols-outlined text-base">refresh</span> Refresh
-          </button>
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-amber-100 shadow-2xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">80G Status:</label>
+              <select id="filterDonReceipt" onchange="donPage=1;loadDonations()" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-deep-orange bg-white font-medium">
+                <option value="all">All Donations</option>
+                <option value="issued">80G Issued</option>
+                <option value="pending">Receipt Pending</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="text" id="searchDon" placeholder="Search donor name, email, PAN..." oninput="debounceDonSearch()" class="text-xs px-3 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-deep-orange w-44 sm:w-56">
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportDonationsCsv()" class="px-3 py-1.5 text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold rounded-xl flex items-center gap-1 transition shadow-2xs" title="Export 80G statutory register">
+              <span class="material-symbols-outlined text-sm">download</span> Export CSV
+            </button>
+            <button onclick="loadDonations()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl flex items-center gap-1 transition">
+              <span class="material-symbols-outlined text-sm">refresh</span> Refresh
+            </button>
+          </div>
         </div>
 
         <div id="donationsListContainer" class="space-y-3">
           <div class="text-center py-12 text-slate-400">Loading donation records...</div>
         </div>
+
+        <!-- Donations Pagination -->
+        <div id="donPagination" class="flex items-center justify-center gap-2 py-3"></div>
       </div>
 
       <!-- TAB: OUR WORK CMS -->
@@ -574,6 +1001,77 @@
             </div>
           </div>
         </div>
+      </div>
+
+
+      <!-- TAB: CONTACT INQUIRIES CRM -->
+      <div id="content-contacts" class="tab-content hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-teal-100 shadow-2xs">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Status:</label>
+              <select id="filterContactStatus" onchange="contactPage=1;loadContactInquiries()" class="text-xs px-2.5 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-teal-600 bg-white font-medium">
+                <option value="all">All Inquiries</option>
+                <option value="new" selected>New / Unread</option>
+                <option value="replied">Replied / Addressed</option>
+                <option value="closed">Closed / Archived</option>
+              </select>
+            </div>
+            <div class="flex items-center gap-1">
+              <input type="text" id="searchContact" placeholder="Search citizen name, email, subject..." oninput="debounceContactSearch()" class="text-xs px-3 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-teal-600 w-48 sm:w-64">
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="exportContactsCsv()" class="px-3 py-1.5 text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-semibold rounded-xl flex items-center gap-1 transition shadow-2xs">
+              <span class="material-symbols-outlined text-sm">download</span> Export CSV
+            </button>
+            <button onclick="loadContactInquiries()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl flex items-center gap-1 transition">
+              <span class="material-symbols-outlined text-sm">refresh</span> Refresh
+            </button>
+          </div>
+        </div>
+
+        <div id="contactsListContainer" class="space-y-3">
+          <div class="text-center py-12 text-slate-400">Loading citizen inquiries...</div>
+        </div>
+
+        <!-- Contact Inquiries Pagination -->
+        <div id="contactsPagination" class="flex items-center justify-center gap-2 py-3"></div>
+      </div>
+
+      <!-- TAB: SYSTEM AUDIT TRAIL -->
+      <div id="content-auditlog" class="tab-content hidden space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-3xl border border-purple-100 shadow-2xs">
+          <div class="flex items-center gap-2">
+            <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Filter Action:</label>
+            <input type="text" id="filterAuditAction" placeholder="e.g. UPDATE_SOS, PROMOTE, STORY..." oninput="debounceAuditSearch()" class="text-xs px-3 py-1.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-1 focus:ring-purple-600 w-56 sm:w-72">
+          </div>
+          <button onclick="loadAuditLog()" class="px-3 py-1.5 text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl flex items-center gap-1 transition">
+            <span class="material-symbols-outlined text-sm">refresh</span> Refresh Audit Trail
+          </button>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-purple-50/70 text-slate-700 font-bold border-b border-purple-100 uppercase tracking-wider text-[11px] sticky top-0">
+                <tr>
+                  <th class="py-3 px-4">Timestamp</th>
+                  <th class="py-3 px-4">Admin Name</th>
+                  <th class="py-3 px-4">Action</th>
+                  <th class="py-3 px-4">Resource</th>
+                  <th class="py-3 px-4">Audit Metadata</th>
+                </tr>
+              </thead>
+              <tbody id="fullAuditLogsTableBody" class="divide-y divide-slate-100">
+                <tr><td colspan="5" class="py-8 text-center text-slate-400">Loading comprehensive audit log...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Audit Log Pagination -->
+        <div id="auditLogPagination" class="flex items-center justify-center gap-2 py-3"></div>
       </div>
 
       <!-- TAB 7: SECURITY & ACCESS CONTROL (Super Admin Only) -->
@@ -726,6 +1224,34 @@
         </div> <!-- /flex-1 min-w-0 (Right Workspace) -->
       </div> <!-- /flex gap-6 (Cockpit) -->
     </div> <!-- /dashboardSection -->
+
+  <!-- Mobile Bottom Quick Navigation Bar (Sticky for < lg screens) -->
+  <nav class="mobile-bottom-nav lg:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3 py-1.5 flex items-center justify-around shadow-[0_-4px_20px_rgba(0,0,0,0.06)]" aria-label="Mobile Bottom Navigation">
+    <button onclick="switchTab('overview')" id="mNav-overview" class="flex flex-col items-center gap-0.5 text-slate-500 hover:text-deep-orange p-1 transition" title="Overview">
+      <span class="material-symbols-outlined text-xl">dashboard</span>
+      <span class="text-[9.5px] font-bold">Overview</span>
+    </button>
+    <button onclick="switchTab('sos')" id="mNav-sos" class="relative flex flex-col items-center gap-0.5 text-slate-500 hover:text-deep-orange p-1 transition" title="SOS Triage">
+      <span class="material-symbols-outlined text-xl text-red-600">emergency</span>
+      <span id="mNavBadgeSos" class="hidden absolute top-0.5 right-1 w-4 h-4 bg-red-600 text-white text-[8px] font-extrabold rounded-full flex items-center justify-center">0</span>
+      <span class="text-[9.5px] font-bold">SOS</span>
+    </button>
+    <button onclick="switchTab('volunteers')" id="mNav-volunteers" class="relative flex flex-col items-center gap-0.5 text-slate-500 hover:text-deep-orange p-1 transition" title="Volunteers">
+      <span class="material-symbols-outlined text-xl text-amber-700">group</span>
+      <span id="mNavBadgeVol" class="hidden absolute top-0.5 right-1 w-4 h-4 bg-amber-600 text-white text-[8px] font-extrabold rounded-full flex items-center justify-center">0</span>
+      <span class="text-[9.5px] font-bold">Volunteers</span>
+    </button>
+    <button onclick="switchTab('contacts')" id="mNav-contacts" class="relative flex flex-col items-center gap-0.5 text-slate-500 hover:text-deep-orange p-1 transition" title="Inquiries">
+      <span class="material-symbols-outlined text-xl text-teal-700">mail</span>
+      <span id="mNavBadgeContacts" class="hidden absolute top-0.5 right-1 w-4 h-4 bg-teal-600 text-white text-[8px] font-extrabold rounded-full flex items-center justify-center">0</span>
+      <span class="text-[9.5px] font-bold">Inquiries</span>
+    </button>
+    <button onclick="toggleMobileAdminSidebar()" class="flex flex-col items-center gap-0.5 text-slate-500 hover:text-deep-orange p-1 transition" title="Open Full Menu">
+      <span class="material-symbols-outlined text-xl">menu</span>
+      <span class="text-[9.5px] font-bold">Menu</span>
+    </button>
+  </nav>
+
   </main>
 
   <!-- DETAILS MODAL -->
@@ -749,6 +1275,619 @@
 
     // Avoid identifier collision with global window.supabase from CDN
     const sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON);
+
+    // ==========================================
+    // TOAST NOTIFICATION SYSTEM
+    // ==========================================
+    function showToast(message, type = 'success', duration = 4000) {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const id = 'toast_' + Math.random().toString(36).substr(2, 9);
+      
+      const styles = {
+        success: 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-300 dark:border-emerald-700 text-emerald-900 dark:text-emerald-100',
+        error: 'bg-red-50 dark:bg-red-950/80 border-red-300 dark:border-red-700 text-red-900 dark:text-red-100',
+        info: 'bg-sky-50 dark:bg-sky-950/80 border-sky-300 dark:border-sky-700 text-sky-900 dark:text-sky-100',
+        warning: 'bg-amber-50 dark:bg-amber-950/80 border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100'
+      };
+      
+      const icons = {
+        success: 'check_circle',
+        error: 'error',
+        info: 'info',
+        warning: 'warning'
+      };
+
+      const toast = document.createElement('div');
+      toast.id = id;
+      toast.className = `toast-item ${styles[type] || styles.success}`;
+      toast.innerHTML = `
+        <span class="material-symbols-outlined text-xl shrink-0">${icons[type] || 'info'}</span>
+        <div class="flex-1 text-xs leading-snug break-words font-medium">${escapeHtml(String(message))}</div>
+        <button onclick="dismissToast('${id}')" class="opacity-60 hover:opacity-100 transition p-0.5 shrink-0" aria-label="Dismiss notification">
+          <span class="material-symbols-outlined text-base">close</span>
+        </button>
+      `;
+      
+      container.appendChild(toast);
+      
+      const timeout = setTimeout(() => {
+        dismissToast(id);
+      }, duration);
+      toast._timeout = timeout;
+    }
+
+    function dismissToast(id) {
+      const toast = document.getElementById(id);
+      if (!toast) return;
+      clearTimeout(toast._timeout);
+      toast.style.animation = 'toastSlideOut 0.25s forwards';
+      setTimeout(() => {
+        toast.remove();
+      }, 250);
+    }
+
+    // ==========================================
+    // PROMISE-BASED ACCESSIBLE CONFIRM DIALOG
+    // ==========================================
+    let _confirmResolver = null;
+    function showConfirm(message, title = 'Confirm Action', okLabel = 'Confirm', isDestructive = true) {
+      return new Promise((resolve) => {
+        _confirmResolver = resolve;
+        const dialog = document.getElementById('confirmDialog');
+        const msgEl = document.getElementById('confirmMessage');
+        const titleEl = document.getElementById('confirmTitle');
+        const okBtn = document.getElementById('confirmOk');
+        const iconWrapper = document.getElementById('confirmIconWrapper');
+        const iconEl = document.getElementById('confirmIcon');
+
+        if (msgEl) msgEl.innerText = message;
+        if (titleEl) titleEl.innerText = title;
+        if (okBtn) {
+          okBtn.innerText = okLabel;
+          okBtn.className = isDestructive
+            ? 'px-4 py-2 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-xl shadow-xs transition'
+            : 'px-4 py-2 text-xs font-semibold text-white bg-deep-orange hover:bg-deep-orange-hover rounded-xl shadow-xs transition';
+        }
+        if (iconWrapper && iconEl) {
+          iconWrapper.className = isDestructive
+            ? 'w-10 h-10 rounded-2xl bg-red-50 dark:bg-red-950/50 text-red-600 flex items-center justify-center shrink-0'
+            : 'w-10 h-10 rounded-2xl bg-amber-50 dark:bg-amber-950/50 text-deep-orange flex items-center justify-center shrink-0';
+          iconEl.innerText = isDestructive ? 'warning' : 'help';
+        }
+        if (dialog) dialog.classList.add('active');
+      });
+    }
+
+    document.getElementById('confirmOk')?.addEventListener('click', () => {
+      document.getElementById('confirmDialog')?.classList.remove('active');
+      if (_confirmResolver) _confirmResolver(true);
+      _confirmResolver = null;
+    });
+
+    document.getElementById('confirmCancel')?.addEventListener('click', () => {
+      document.getElementById('confirmDialog')?.classList.remove('active');
+      if (_confirmResolver) _confirmResolver(false);
+      _confirmResolver = null;
+    });
+
+    // ==========================================
+    // UTILITY HELPERS
+    // ==========================================
+    function timeAgo(dateInput) {
+      if (!dateInput) return 'N/A';
+      const date = new Date(dateInput);
+      if (isNaN(date.getTime())) return 'N/A';
+      const now = new Date();
+      const seconds = Math.floor((now - date) / 1000);
+      
+      if (seconds < 60) return 'Just now';
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      if (days < 30) return `${days}d ago`;
+      return date.toLocaleDateString('en-IN', { month: 'short', day: 'numeric' });
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function debounce(func, wait) {
+      let timeout;
+      return function executedFunction(...args) {
+        const later = () => {
+          clearTimeout(timeout);
+          func(...args);
+        };
+        clearTimeout(timeout);
+        timeout = setTimeout(later, wait);
+      };
+    }
+
+    // ==========================================
+    // DARK MODE MANAGEMENT
+    // ==========================================
+    function initTheme() {
+      const savedTheme = localStorage.getItem('tgf_admin_theme');
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+        document.documentElement.classList.add('dark');
+        updateDarkModeIcon(true);
+      } else {
+        document.documentElement.classList.remove('dark');
+        updateDarkModeIcon(false);
+      }
+    }
+
+    function toggleDarkMode() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('tgf_admin_theme', isDark ? 'dark' : 'light');
+      updateDarkModeIcon(isDark);
+      showToast(isDark ? 'Dark mode enabled' : 'Light mode enabled', 'info', 2000);
+    }
+
+    function updateDarkModeIcon(isDark) {
+      const icon = document.getElementById('darkModeIcon');
+      if (icon) icon.innerText = isDark ? 'light_mode' : 'dark_mode';
+    }
+
+    // ==========================================
+    // SIDEBAR COLLAPSE MANAGEMENT
+    // ==========================================
+    function initSidebarState() {
+      const isCollapsed = localStorage.getItem('tgf_admin_sidebar_collapsed') === 'true';
+      if (isCollapsed) {
+        document.getElementById('adminSidebar')?.classList.add('sidebar-collapsed');
+        const icon = document.getElementById('sidebarCollapseIcon');
+        if (icon) icon.innerText = 'last_page';
+      }
+    }
+
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('adminSidebar');
+      if (!sidebar) return;
+      const isCollapsed = sidebar.classList.toggle('sidebar-collapsed');
+      localStorage.setItem('tgf_admin_sidebar_collapsed', isCollapsed ? 'true' : 'false');
+      const icon = document.getElementById('sidebarCollapseIcon');
+      if (icon) icon.innerText = isCollapsed ? 'last_page' : 'first_page';
+    }
+
+    // ==========================================
+    // KEYBOARD SHORTCUTS
+    // ==========================================
+    document.addEventListener('keydown', (e) => {
+      const isInput = ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName) || e.target.isContentEditable;
+      
+      // Escape closes any open modal or search palette
+      if (e.key === 'Escape') {
+        closeModal();
+        closeGlobalSearch();
+        closeStoryPreview();
+        closeVolunteerNoteModal();
+        closeContactReplyModal();
+        closeAdminProfile();
+        document.getElementById('confirmDialog')?.classList.remove('active');
+        document.getElementById('notifDropdown')?.classList.add('hidden');
+        return;
+      }
+
+      // / opens Global Search if not in an input
+      if (e.key === '/' && !isInput && !e.ctrlKey && !e.metaKey) {
+        e.preventDefault();
+        openGlobalSearch();
+        return;
+      }
+
+      // Ctrl+R refreshes current active tab data
+      if (e.ctrlKey && e.key.toLowerCase() === 'r') {
+        e.preventDefault();
+        refreshActiveTab();
+        showToast('Refreshing active tab...', 'info', 1500);
+        return;
+      }
+
+      // Alt+1 to Alt+9 switches tabs
+      if (e.altKey && !isInput) {
+        const keyMap = {
+          '1': 'overview',
+          '2': 'sos',
+          '3': 'volunteers',
+          '4': 'donations',
+          '5': 'contacts',
+          '6': 'ourwork',
+          '7': 'schemes',
+          '8': 'stories',
+          '9': 'security'
+        };
+        if (keyMap[e.key]) {
+          e.preventDefault();
+          switchTab(keyMap[e.key]);
+        }
+      }
+    });
+
+    function refreshActiveTab() {
+      const activeBtn = document.querySelector('.tab-btn.active-tab');
+      if (!activeBtn) return;
+      const tabId = activeBtn.id.replace('tab-', '');
+      if (tabId === 'overview') { renderDashboardData(); loadActivityFeed(); }
+      else if (tabId === 'sos') loadSosReports();
+      else if (tabId === 'volunteers') loadVolunteers();
+      else if (tabId === 'donations') loadDonations();
+      else if (tabId === 'contacts') loadContactInquiries();
+      else if (tabId === 'schemes') loadSchemes();
+      else if (tabId === 'stories') loadStories();
+      else if (tabId === 'ourwork') loadOurWork();
+      else if (tabId === 'auditlog') loadAuditLog();
+      else if (tabId === 'security') loadSecurityData();
+    }
+
+    // ==========================================
+    // GLOBAL SEARCH ENGINE
+    // ==========================================
+    function openGlobalSearch() {
+      const modal = document.getElementById('searchPalette');
+      const input = document.getElementById('globalSearchInput');
+      if (modal) {
+        modal.classList.remove('hidden');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+      }
+    }
+
+    function closeGlobalSearch() {
+      document.getElementById('searchPalette')?.classList.add('hidden');
+    }
+
+    const debounceGlobalSearch = debounce(async () => {
+      const q = (document.getElementById('globalSearchInput')?.value || '').trim();
+      const resultsContainer = document.getElementById('globalSearchResults');
+      if (!resultsContainer) return;
+
+      if (!q || q.length < 2) {
+        resultsContainer.innerHTML = `
+          <div class="text-center py-10 text-slate-400 text-xs">
+            <span class="material-symbols-outlined text-3xl mb-1 block opacity-50">travel_explore</span>
+            Type at least 2 characters to search across all operational records
+          </div>
+        `;
+        return;
+      }
+
+      resultsContainer.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs flex items-center justify-center gap-2"><span class="material-symbols-outlined animate-spin text-base">progress_activity</span> Searching all modules...</div>`;
+
+      try {
+        const [sosRes, volRes, contRes, storiesRes, schemesRes] = await Promise.all([
+          sbClient.from('sos_reports').select('id, tracking_id, incident_category, district, status').or(`tracking_id.ilike.%${q}%,district.ilike.%${q}%,incident_category.ilike.%${q}%`).limit(4),
+          sbClient.from('volunteers').select('id, tracking_id, full_name, email, city, status').or(`full_name.ilike.%${q}%,email.ilike.%${q}%,tracking_id.ilike.%${q}%`).limit(4),
+          sbClient.from('contact_inquiries').select('id, tracking_id, full_name, subject, email, status').or(`full_name.ilike.%${q}%,email.ilike.%${q}%,subject.ilike.%${q}%`).limit(4),
+          sbClient.from('stories').select('id, title, category').ilike('title', `%${q}%`).limit(4),
+          sbClient.from('schemes').select('id, title, category').ilike('title', `%${q}%`).limit(4)
+        ]);
+
+        let items = [];
+
+        (sosRes.data || []).forEach(r => {
+          items.push({
+            type: 'SOS Distress Docket',
+            icon: 'emergency',
+            iconColor: 'text-red-600',
+            title: `${r.tracking_id} — ${(r.incident_category || '').toUpperCase()}`,
+            subtitle: `District: ${r.district || 'Rajasthan'} • Status: ${r.status}`,
+            action: () => { closeGlobalSearch(); switchTab('sos'); viewSosReport(r.id); }
+          });
+        });
+
+        (volRes.data || []).forEach(v => {
+          items.push({
+            type: 'Volunteer Application',
+            icon: 'volunteer_activism',
+            iconColor: 'text-amber-700',
+            title: `${v.full_name} (${v.tracking_id})`,
+            subtitle: `${v.email} • ${v.city || 'Rajasthan'} • Status: ${v.status}`,
+            action: () => { closeGlobalSearch(); switchTab('volunteers'); }
+          });
+        });
+
+        (contRes.data || []).forEach(c => {
+          items.push({
+            type: 'Contact Inquiry',
+            icon: 'mail',
+            iconColor: 'text-teal-700',
+            title: `${c.full_name} — ${c.subject || 'Inquiry'}`,
+            subtitle: `${c.email} • Status: ${c.status}`,
+            action: () => { closeGlobalSearch(); switchTab('contacts'); }
+          });
+        });
+
+        (storiesRes.data || []).forEach(s => {
+          items.push({
+            type: 'Field Story',
+            icon: 'auto_stories',
+            iconColor: 'text-orange-700',
+            title: s.title,
+            subtitle: `Category: ${s.category}`,
+            action: () => { closeGlobalSearch(); switchTab('stories'); openStoryPreview(s.id); }
+          });
+        });
+
+        (schemesRes.data || []).forEach(s => {
+          items.push({
+            type: 'Government Scheme',
+            icon: 'policy',
+            iconColor: 'text-indigo-700',
+            title: s.title,
+            subtitle: `Category: ${s.category}`,
+            action: () => { closeGlobalSearch(); switchTab('schemes'); }
+          });
+        });
+
+        if (items.length === 0) {
+          resultsContainer.innerHTML = `<div class="text-center py-8 text-slate-400 text-xs">No records matched "${escapeHtml(q)}". Try a docket ID, name or city.</div>`;
+          return;
+        }
+
+        window._searchResults = items;
+        resultsContainer.innerHTML = items.map((it, idx) => `
+          <div onclick="window._searchResults[${idx}].action()" class="p-3 hover:bg-amber-50/70 dark:hover:bg-slate-800 rounded-2xl cursor-pointer transition flex items-center justify-between gap-3 group">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="material-symbols-outlined text-xl ${it.iconColor} shrink-0">${it.icon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${it.type}</span>
+                </div>
+                <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate group-hover:text-deep-orange transition">${escapeHtml(it.title)}</h4>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(it.subtitle)}</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-base text-slate-400 group-hover:translate-x-1 transition-transform">arrow_forward</span>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        console.error('Global search error:', err);
+        resultsContainer.innerHTML = `<div class="text-center py-6 text-red-600 text-xs">Search failed: ${escapeHtml(err.message)}</div>`;
+      }
+    }, 300);
+
+    // ==========================================
+    // SUPABASE REALTIME NOTIFICATIONS
+    // ==========================================
+    let _realtimeChannel = null;
+    let _unreadNotifCount = 0;
+    let _notificationsLog = [];
+
+    function setupRealtime() {
+      if (_realtimeChannel) return;
+      try {
+        _realtimeChannel = sbClient.channel('tgf-admin-realtime')
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'sos_reports' }, (payload) => {
+            const r = payload.new;
+            addNotifItem({
+              type: 'sos',
+              title: 'CRITICAL: New SOS Distress Docket',
+              desc: `${r.tracking_id} — ${(r.incident_category || 'Distress').toUpperCase()} in ${r.district || 'Rajasthan'}`,
+              time: r.created_at,
+              tab: 'sos'
+            });
+            showToast(`🚨 NEW SOS REPORT: ${r.tracking_id} in ${r.district || 'Rajasthan'}`, 'error', 7000);
+          })
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'volunteers' }, (payload) => {
+            const v = payload.new;
+            addNotifItem({
+              type: 'volunteer',
+              title: 'New Volunteer Application',
+              desc: `${v.full_name} from ${v.city || 'Rajasthan'} (${v.preferred_role || 'General'})`,
+              time: v.created_at,
+              tab: 'volunteers'
+            });
+            showToast(`👤 New Volunteer Application: ${v.full_name}`, 'info', 5000);
+          })
+          .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'contact_inquiries' }, (payload) => {
+            const c = payload.new;
+            addNotifItem({
+              type: 'contact',
+              title: 'New Citizen Inquiry',
+              desc: `${c.full_name}: ${c.subject || 'New message'}`,
+              time: c.created_at,
+              tab: 'contacts'
+            });
+            showToast(`📧 New Contact Inquiry from ${c.full_name}`, 'info', 5000);
+          })
+          .subscribe((status) => {
+            if (status === 'SUBSCRIBED') {
+              console.log('[REALTIME] Connected to admin notification stream');
+            }
+          });
+      } catch (err) {
+        console.warn('[REALTIME] Connection failed or unsupported:', err);
+      }
+    }
+
+    function addNotifItem(item) {
+      _unreadNotifCount++;
+      _notificationsLog.unshift(item);
+      if (_notificationsLog.length > 20) _notificationsLog.pop();
+      updateNotifBadgeUI();
+      renderNotifDropdownList();
+    }
+
+    function updateNotifBadgeUI() {
+      const badge = document.getElementById('notifBadge');
+      if (!badge) return;
+      if (_unreadNotifCount > 0) {
+        badge.innerText = _unreadNotifCount > 9 ? '9+' : _unreadNotifCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function toggleNotifDropdown() {
+      const dropdown = document.getElementById('notifDropdown');
+      if (!dropdown) return;
+      dropdown.classList.toggle('hidden');
+      renderNotifDropdownList();
+    }
+
+    function clearNotifBadge() {
+      _unreadNotifCount = 0;
+      updateNotifBadgeUI();
+      renderNotifDropdownList();
+      showToast('Notifications marked as read', 'info', 2000);
+    }
+
+    function renderNotifDropdownList() {
+      const listEl = document.getElementById('notifList');
+      if (!listEl) return;
+      if (_notificationsLog.length === 0) {
+        listEl.innerHTML = `<div class="p-4 text-center text-slate-400 text-xs">No live notifications yet. Live events stream here.</div>`;
+        return;
+      }
+      listEl.innerHTML = _notificationsLog.map((n) => `
+        <div onclick="switchTab('${n.tab}');document.getElementById('notifDropdown')?.classList.add('hidden');" class="p-2.5 hover:bg-slate-50 dark:hover:bg-slate-700/60 rounded-xl cursor-pointer transition">
+          <div class="flex items-center justify-between mb-0.5">
+            <span class="text-[10px] font-bold uppercase tracking-wider ${n.type==='sos'?'text-red-600':n.type==='volunteer'?'text-amber-700':'text-teal-700'}">${n.title}</span>
+            <span class="text-[10px] text-slate-400">${timeAgo(n.time)}</span>
+          </div>
+          <p class="text-xs text-slate-700 dark:text-slate-200 font-medium">${escapeHtml(n.desc)}</p>
+        </div>
+      `).join('');
+    }
+
+    // ==========================================
+    // RECENT ACTIVITY STREAM (OVERVIEW TAB)
+    // ==========================================
+    async function loadActivityFeed() {
+      const listContainer = document.getElementById('activityFeedList');
+      if (!listContainer) return;
+      listContainer.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs flex items-center justify-center gap-2"><span class="material-symbols-outlined animate-spin text-base">progress_activity</span> Refreshing live stream...</div>`;
+
+      try {
+        const [sosRes, volRes, donRes, contRes] = await Promise.all([
+          sbClient.from('sos_reports').select('id, tracking_id, incident_category, district, status, created_at').order('created_at', { ascending: false }).limit(5),
+          sbClient.from('volunteers').select('id, tracking_id, full_name, preferred_role, city, status, created_at').order('created_at', { ascending: false }).limit(5),
+          sbClient.from('donations').select('id, tracking_id, donor_name, amount, created_at').order('created_at', { ascending: false }).limit(5),
+          sbClient.from('contact_inquiries').select('id, tracking_id, full_name, subject, status, created_at').order('created_at', { ascending: false }).limit(5)
+        ]);
+
+        let items = [];
+
+        (sosRes.data || []).forEach(r => items.push({
+          type: 'SOS',
+          color: 'bg-red-50 text-red-700 border-red-200',
+          icon: 'emergency',
+          title: `Crisis SOS Logged: ${r.tracking_id}`,
+          desc: `${(r.incident_category || '').toUpperCase()} in ${r.district || 'Rajasthan'} — Status: ${r.status}`,
+          time: r.created_at,
+          action: () => { switchTab('sos'); viewSosReport(r.id); }
+        }));
+
+        (volRes.data || []).forEach(v => items.push({
+          type: 'Volunteer',
+          color: 'bg-amber-50 text-amber-800 border-amber-200',
+          icon: 'volunteer_activism',
+          title: `Volunteer Applied: ${v.full_name}`,
+          desc: `City: ${v.city || 'Rajasthan'} • Role: ${v.preferred_role || 'General'} • Status: ${v.status}`,
+          time: v.created_at,
+          action: () => { switchTab('volunteers'); }
+        }));
+
+        (donRes.data || []).forEach(d => items.push({
+          type: 'Donation',
+          color: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+          icon: 'payments',
+          title: `Donation Received: ₹${Number(d.amount).toLocaleString('en-IN')}`,
+          desc: `From ${d.donor_name} — Receipt Docket: ${d.tracking_id}`,
+          time: d.created_at,
+          action: () => { switchTab('donations'); }
+        }));
+
+        (contRes.data || []).forEach(c => items.push({
+          type: 'Inquiry',
+          color: 'bg-teal-50 text-teal-800 border-teal-200',
+          icon: 'mail',
+          title: `Citizen Inquiry: ${c.full_name}`,
+          desc: `Subject: ${c.subject || 'General'} — Status: ${c.status}`,
+          time: c.created_at,
+          action: () => { switchTab('contacts'); }
+        }));
+
+        items.sort((a, b) => new Date(b.time) - new Date(a.time));
+        const top10 = items.slice(0, 10);
+
+        if (top10.length === 0) {
+          listContainer.innerHTML = `<div class="text-center py-6 text-slate-400 text-xs">No activity records logged yet across operational tables.</div>`;
+          return;
+        }
+
+        window._activityStreamItems = top10;
+        listContainer.innerHTML = top10.map((it, idx) => `
+          <div onclick="window._activityStreamItems[${idx}].action()" class="p-3 bg-slate-50/70 hover:bg-amber-50/60 dark:bg-slate-800/60 dark:hover:bg-slate-800 rounded-2xl border border-slate-200/60 transition cursor-pointer flex items-center justify-between gap-3 group">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="p-2 rounded-xl border material-symbols-outlined text-lg shrink-0 ${it.color}">${it.icon}</span>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h4 class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate group-hover:text-deep-orange transition">${escapeHtml(it.title)}</h4>
+                  <span class="text-[10px] text-slate-400 shrink-0 font-medium">${timeAgo(it.time)}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate">${escapeHtml(it.desc)}</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-slate-400 text-base group-hover:translate-x-1 transition-transform shrink-0">arrow_forward</span>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        console.warn('Activity feed loading warning:', err);
+        listContainer.innerHTML = `<div class="text-center py-4 text-slate-400 text-xs">Live stream temporarily paused. Database waking up...</div>`;
+      }
+    }
+
+    // ==========================================
+    // ADMIN PROFILE SELF-SERVICE
+    // ==========================================
+    function openAdminProfile() {
+      const modal = document.getElementById('adminProfileModal');
+      if (!modal) return;
+      document.getElementById('profName').innerText = currentProfile?.fullName || 'Administrator';
+      document.getElementById('profEmail').innerText = currentProfile?.email || (currentSession?.user?.email || 'N/A');
+      document.getElementById('profRole').innerText = currentProfile?.role || 'admin';
+      modal.classList.remove('hidden');
+    }
+
+    function closeAdminProfile() {
+      document.getElementById('adminProfileModal')?.classList.add('hidden');
+    }
+
+    async function sendPasswordResetEmail() {
+      const email = currentProfile?.email || currentSession?.user?.email;
+      if (!email) {
+        showToast('No active email detected for password reset.', 'error');
+        return;
+      }
+      try {
+        const { error } = await sbClient.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin + '/admin.html'
+        });
+        if (error) throw error;
+        showToast(`Password recovery link dispatched to ${email}!`, 'success', 6000);
+      } catch (err) {
+        showToast('Password reset error: ' + err.message, 'error');
+      }
+    }
+
     let currentSession = null;
     let currentProfile = null;
 
@@ -945,15 +2084,43 @@
       document.getElementById('loginSection').classList.add('hidden');
       document.getElementById('dashboardSection').classList.remove('hidden');
 
-      // Top nav user display
+      // Top nav interactive control area
       document.getElementById('authNavArea').innerHTML = `
-        <div class="flex items-center gap-3">
-          <div class="text-right hidden sm:block">
-            <p class="text-xs font-semibold text-white">${currentProfile.fullName}</p>
-            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold">${currentProfile.role}</span>
+        <div class="flex items-center gap-2 sm:gap-3">
+          <button onclick="openGlobalSearch()" class="hidden md:flex items-center gap-2 px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition border border-white/15 shadow-2xs" title="Search all records (Press /)">
+            <span class="material-symbols-outlined text-base">search</span>
+            <span>Search</span>
+            <kbd class="text-[10px] bg-white/20 px-1.5 py-0.5 rounded font-mono text-white/80">/</kbd>
+          </button>
+
+          <div class="relative">
+            <button onclick="toggleNotifDropdown()" id="btnNotif" class="relative p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition flex items-center justify-center border border-white/15" title="Live Notifications">
+              <span class="material-symbols-outlined text-xl">notifications</span>
+              <span id="notifBadge" class="hidden absolute -top-1 -right-1 min-w-5 h-5 px-1 bg-red-500 text-white text-[10px] font-extrabold rounded-full flex items-center justify-center animate-pulse">0</span>
+            </button>
+            <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 sm:w-96 bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-700 py-3 z-50">
+              <div class="px-4 pb-2.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                  <span class="material-symbols-outlined text-base text-amber-500">notifications_active</span> Live Notifications
+                </span>
+                <button onclick="clearNotifBadge()" class="text-[10px] font-bold text-deep-orange hover:underline">Mark all read</button>
+              </div>
+              <div id="notifList" class="max-h-72 overflow-y-auto p-2 space-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <div class="p-4 text-center text-slate-400 text-xs">No unread notifications yet.</div>
+              </div>
+            </div>
           </div>
-          <button onclick="handleLogout()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1">
-            <span class="material-symbols-outlined text-base">logout</span> Logout
+
+          <button onclick="toggleDarkMode()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition flex items-center justify-center border border-white/15" title="Toggle Dark/Light Mode">
+            <span id="darkModeIcon" class="material-symbols-outlined text-xl">${document.documentElement.classList.contains('dark') ? 'light_mode' : 'dark_mode'}</span>
+          </button>
+
+          <div onclick="openAdminProfile()" class="text-right hidden sm:block cursor-pointer hover:bg-white/10 px-2.5 py-1 rounded-xl transition" title="View Administrator Profile">
+            <p class="text-xs font-semibold text-white leading-tight">${escapeHtml(currentProfile.fullName)}</p>
+            <span class="text-[9.5px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400 text-slate-900 font-extrabold">${escapeHtml(currentProfile.role)}</span>
+          </div>
+          <button onclick="handleLogout()" class="px-3 py-1.5 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-semibold transition flex items-center gap-1 border border-white/15">
+            <span class="material-symbols-outlined text-base">logout</span> <span class="hidden sm:inline">Logout</span>
           </button>
         </div>
       `;
@@ -969,25 +2136,33 @@
       // Super Admin Exclusive Tab Visibility
       const isSuperAdmin = currentProfile.role === 'super_admin';
       const secTab = document.getElementById('tab-security');
+      const auditTab = document.getElementById('tab-auditlog');
       const secHead = document.getElementById('sectionSecurityHeader');
       if (secTab) {
         if (isSuperAdmin) {
           secTab.classList.remove('hidden');
+          if (auditTab) auditTab.classList.remove('hidden');
           if (secHead) secHead.classList.remove('hidden');
         } else {
           secTab.classList.add('hidden');
+          if (auditTab) auditTab.classList.add('hidden');
           if (secHead) secHead.classList.add('hidden');
         }
       }
 
+      // Initialize Realtime subscription and Activity Feed
+      setupRealtime();
+      loadActivityFeed();
+
       // Fetch live counts from Supabase
       try {
-        const [schemesRes, storiesRes, sosRes, volRes, donRes] = await Promise.all([
+        const [schemesRes, storiesRes, sosRes, volRes, donRes, contRes] = await Promise.all([
           sbClient.from('schemes').select('id', { count: 'exact', head: true }),
           sbClient.from('stories').select('id', { count: 'exact', head: true }),
           sbClient.from('sos_reports').select('id', { count: 'exact', head: true }).eq('status', 'new'),
           sbClient.from('volunteers').select('id', { count: 'exact', head: true }).eq('status', 'new'),
-          sbClient.from('donations').select('amount')
+          sbClient.from('donations').select('amount'),
+          sbClient.from('contact_inquiries').select('id', { count: 'exact', head: true }).eq('status', 'new')
         ]);
 
         document.getElementById('statSchemes').innerText = schemesRes.count || 0;
@@ -1000,15 +2175,24 @@
         document.getElementById('statNewSos').innerText = sosRes.count || 0;
         document.getElementById('statNewVol').innerText = volRes.count || 0;
 
+        // Desktop and Mobile Badges
         if (sosRes.count > 0) {
           const badge = document.getElementById('badgeSos');
-          badge.innerText = sosRes.count;
-          badge.classList.remove('hidden');
+          if (badge) { badge.innerText = sosRes.count; badge.classList.remove('hidden'); }
+          const mBadge = document.getElementById('mNavBadgeSos');
+          if (mBadge) { mBadge.innerText = sosRes.count; mBadge.classList.remove('hidden'); }
         }
         if (volRes.count > 0) {
           const badge = document.getElementById('badgeVol');
-          badge.innerText = volRes.count;
-          badge.classList.remove('hidden');
+          if (badge) { badge.innerText = volRes.count; badge.classList.remove('hidden'); }
+          const mBadge = document.getElementById('mNavBadgeVol');
+          if (mBadge) { mBadge.innerText = volRes.count; mBadge.classList.remove('hidden'); }
+        }
+        if (contRes && contRes.count > 0) {
+          const badge = document.getElementById('badgeContacts');
+          if (badge) { badge.innerText = contRes.count; badge.classList.remove('hidden'); }
+          const mBadge = document.getElementById('mNavBadgeContacts');
+          if (mBadge) { mBadge.innerText = contRes.count; mBadge.classList.remove('hidden'); }
         }
 
         const donationRows = donRes.data || [];
@@ -1175,67 +2359,232 @@
       document.getElementById(`tab-${tabId}`)?.classList.add('active-tab');
       document.getElementById(`content-${tabId}`)?.classList.remove('hidden');
 
+      // Update mobile bottom nav active style
+      document.querySelectorAll('[id^="mNav-"]').forEach(btn => {
+        btn.classList.remove('text-deep-orange');
+        btn.classList.add('text-slate-500');
+      });
+      const mActive = document.getElementById(`mNav-${tabId}`);
+      if (mActive) {
+        mActive.classList.remove('text-slate-500');
+        mActive.classList.add('text-deep-orange');
+      }
+
       // Update mobile header title
       const tabLabels = {
         overview: 'Overview',
         sos: 'Crisis SOS Triage',
         volunteers: 'Volunteers CRM',
         donations: 'Donations & 80G',
+        contacts: 'Contact Inquiries',
         ourwork: 'Our Work CMS',
         schemes: 'Schemes CMS',
         stories: 'Stories CMS',
         media: 'Media Vault',
-        security: 'Security & Access'
+        security: 'Security & Access',
+        auditlog: 'System Audit Trail'
       };
       const mLabel = document.getElementById('mobileActiveTabLabel');
       if (mLabel) mLabel.innerText = tabLabels[tabId] || 'Admin Workspace';
 
+      if (tabId === 'overview') loadActivityFeed();
       if (tabId === 'sos') loadSosReports();
       if (tabId === 'volunteers') loadVolunteers();
       if (tabId === 'donations') loadDonations();
+      if (tabId === 'contacts') loadContactInquiries();
       if (tabId === 'ourwork') loadOurWork();
       if (tabId === 'schemes') loadSchemes();
       if (tabId === 'stories') loadStories();
       if (tabId === 'security') loadSecurityData();
+      if (tabId === 'auditlog') loadAuditLog();
     }
 
-    // 1. SOS Reports
+
+    // ==========================================
+    // REUSABLE PAGINATION HELPER
+    // ==========================================
+    function renderPagination(containerId, currentPage, totalPages, pageChangeFnName) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
+      if (totalPages <= 1) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = `
+        <div class="flex items-center gap-2">
+          <button onclick="${pageChangeFnName}(${currentPage - 1})" ${currentPage <= 1 ? 'disabled class="px-3 py-1.5 text-xs text-slate-400 border border-slate-200 rounded-xl cursor-not-allowed"' : 'class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition shadow-2xs"'}>
+            Previous
+          </button>
+          <span class="text-xs text-slate-500 font-medium px-2">Page ${currentPage} of ${totalPages}</span>
+          <button onclick="${pageChangeFnName}(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled class="px-3 py-1.5 text-xs text-slate-400 border border-slate-200 rounded-xl cursor-not-allowed"' : 'class="px-3 py-1.5 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition shadow-2xs"'}>
+            Next
+          </button>
+        </div>
+      `;
+    }
+
+    function downloadCsvFile(csvContent, fileName) {
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', fileName);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    // ==========================================
+    // 1. SOS REPORTS (ENHANCED)
+    // ==========================================
+    let sosPage = 1;
+    const sosLimit = 20;
+
     async function loadSosReports() {
       const container = document.getElementById('sosListContainer');
-      const status = document.getElementById('filterSosStatus').value;
-      container.innerHTML = `<div class="text-center py-8 text-slate-400">Loading SOS reports...</div>`;
+      const status = document.getElementById('filterSosStatus')?.value || 'all';
+      const category = document.getElementById('filterSosCategory')?.value || 'all';
+      const search = (document.getElementById('searchSos')?.value || '').trim().toLowerCase();
+      const dtFrom = document.getElementById('sosDtFrom')?.value;
+      const dtTo = document.getElementById('sosDtTo')?.value;
+
+      container.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs flex items-center justify-center gap-2"><span class="material-symbols-outlined animate-spin text-base">progress_activity</span> Loading SOS distress records...</div>`;
 
       try {
-        let query = sbClient.from('sos_reports').select('*');
-        if (status && status !== 'all') {
-          query = query.eq('status', status);
+        let query = sbClient.from('sos_reports').select('*', { count: 'exact' });
+        if (status && status !== 'all') query = query.eq('status', status);
+        if (category && category !== 'all') query = query.eq('incident_category', category);
+        if (dtFrom) query = query.gte('created_at', new Date(dtFrom).toISOString());
+        if (dtTo) {
+          const toDate = new Date(dtTo);
+          toDate.setHours(23, 59, 59, 999);
+          query = query.lte('created_at', toDate.toISOString());
         }
-        const { data: reports, error } = await query.order('created_at', { ascending: false });
+        if (search) {
+          query = query.or(`tracking_id.ilike.%${search}%,district.ilike.%${search}%,landmark_location.ilike.%${search}%`);
+        }
+
+        const offset = (sosPage - 1) * sosLimit;
+        const { data: reports, count, error } = await query
+          .order('created_at', { ascending: false })
+          .range(offset, offset + sosLimit - 1);
+
         if (error) throw error;
 
+        const totalPages = Math.ceil((count || 0) / sosLimit);
+        renderPagination('sosPagination', sosPage, totalPages, 'goToSosPage');
+
         if (!reports || reports.length === 0) {
-          container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 border border-slate-100">No distress reports matching this status.</div>`;
+          container.innerHTML = `
+            <div class="bg-white p-12 rounded-3xl text-center border border-slate-200/80 shadow-2xs space-y-3">
+              <div class="w-14 h-14 rounded-3xl bg-red-50 text-red-600 mx-auto flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl">emergency_home</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">No distress dockets found</h4>
+              <p class="text-xs text-slate-500 max-w-sm mx-auto">There are currently no SOS reports matching the active filters or search criteria.</p>
+              <button onclick="resetSosFilters()" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">Clear Filters</button>
+            </div>
+          `;
           return;
         }
 
-        container.innerHTML = reports.map(r => `
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-mono font-bold text-deep-orange bg-amber-50 px-2 py-0.5 rounded-lg">${r.tracking_id}</span>
-                <span class="text-xs px-2 py-0.5 rounded-full font-bold uppercase ${r.status === 'new' ? 'bg-red-100 text-red-700' : r.status === 'escalated' ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}">${(r.status || 'new').replace('_', ' ')}</span>
-                <span class="text-xs text-slate-400">${new Date(r.created_at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}</span>
+        const urgencyBorderMap = {
+          'child-abuse': 'border-l-4 border-l-red-600',
+          'domestic-violence': 'border-l-4 border-l-rose-500',
+          'child-labour': 'border-l-4 border-l-orange-500',
+          'out-of-school': 'border-l-4 border-l-amber-500',
+          'severe-hunger': 'border-l-4 border-l-yellow-500',
+          'other': 'border-l-4 border-l-slate-300'
+        };
+
+        container.innerHTML = reports.map(r => {
+          const borderClass = urgencyBorderMap[r.incident_category] || 'border-l-4 border-l-slate-200';
+          const statusPill = r.status === 'new'
+            ? 'bg-red-100 text-red-700 border border-red-200'
+            : r.status === 'escalated'
+            ? 'bg-indigo-100 text-indigo-700 border border-indigo-200'
+            : r.status === 'under_investigation'
+            ? 'bg-amber-100 text-amber-800 border border-amber-200'
+            : 'bg-emerald-100 text-emerald-700 border border-emerald-200';
+
+          return `
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 ${borderClass} hover:border-amber-200 transition">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-xs font-mono font-bold text-deep-orange bg-amber-50 px-2 py-0.5 rounded-lg">${escapeHtml(r.tracking_id)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full font-bold uppercase ${statusPill}">${(r.status || 'new').replace('_', ' ')}</span>
+                  <span class="text-xs text-slate-400 flex items-center gap-1 font-medium">
+                    <span class="material-symbols-outlined text-xs">schedule</span>
+                    ${timeAgo(r.created_at)}
+                  </span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">${(escapeHtml(r.incident_category) || '').toUpperCase()} — ${escapeHtml(r.district) || 'Rajasthan'}</h4>
+                <p class="text-xs text-slate-500 mt-0.5 truncate max-w-xl">Landmark: ${escapeHtml(r.landmark_location) || 'Not specified'}</p>
               </div>
-              <h4 class="text-sm font-bold text-slate-900">${(r.incident_category || '').toUpperCase()} — ${r.district || 'Rajasthan'}</h4>
-              <p class="text-xs text-slate-500 mt-0.5">Landmark: ${r.landmark_location}</p>
+              <button onclick="viewSosReport('${r.id}')" class="px-3.5 py-2 bg-slate-100 hover:bg-amber-50 text-slate-800 hover:text-deep-orange text-xs font-semibold rounded-xl flex items-center gap-1.5 transition self-start md:self-auto shrink-0 border border-slate-200/80 shadow-2xs">
+                <span class="material-symbols-outlined text-base">visibility</span>
+                <span>View Docket</span>
+              </button>
             </div>
-            <button onclick="viewSosReport('${r.id}')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl flex items-center gap-1 transition self-start md:self-auto">
-              <span class="material-symbols-outlined text-base">visibility</span> View Docket
-            </button>
-          </div>
-        `).join('');
+          `;
+        }).join('');
+
       } catch (err) {
-        container.innerHTML = `<div class="p-4 bg-red-50 text-red-700 text-xs rounded-xl">${err.message}</div>`;
+        container.innerHTML = `<div class="p-4 bg-red-50 text-red-700 text-xs rounded-xl">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function goToSosPage(page) {
+      sosPage = page;
+      loadSosReports();
+    }
+
+    function resetSosFilters() {
+      if (document.getElementById('filterSosStatus')) document.getElementById('filterSosStatus').value = 'all';
+      if (document.getElementById('filterSosCategory')) document.getElementById('filterSosCategory').value = 'all';
+      if (document.getElementById('searchSos')) document.getElementById('searchSos').value = '';
+      if (document.getElementById('sosDtFrom')) document.getElementById('sosDtFrom').value = '';
+      if (document.getElementById('sosDtTo')) document.getElementById('sosDtTo').value = '';
+      sosPage = 1;
+      loadSosReports();
+    }
+
+    const debounceSosSearch = debounce(() => {
+      sosPage = 1;
+      loadSosReports();
+    }, 300);
+
+    async function exportSosCsv() {
+      showToast('Generating SOS CSV export...', 'info', 2000);
+      try {
+        const { data: reports, error } = await sbClient
+          .from('sos_reports')
+          .select('tracking_id, incident_category, district, landmark_location, is_anonymous, status, created_at, admin_notes')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        if (!reports || reports.length === 0) {
+          showToast('No SOS records to export', 'warning');
+          return;
+        }
+
+        const headers = ['Tracking ID', 'Category', 'District', 'Landmark', 'Anonymous Whistleblower', 'Status', 'Logged At', 'Coordinator Notes'];
+        const rows = reports.map(r => [
+          `"${r.tracking_id || ''}"`,
+          `"${(r.incident_category || '').replace(/"/g, '""')}"`,
+          `"${(r.district || '').replace(/"/g, '""')}"`,
+          `"${(r.landmark_location || '').replace(/"/g, '""')}"`,
+          r.is_anonymous ? 'YES' : 'NO',
+          `"${r.status || 'new'}"`,
+          `"${new Date(r.created_at).toISOString()}"`,
+          `"${(r.admin_notes || '').replace(/"/g, '""')}"`
+        ]);
+
+        const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        downloadCsvFile(csvContent, `tgf-sos-dockets-${new Date().toISOString().slice(0, 10)}.csv`);
+        showToast('SOS report CSV downloaded successfully!', 'success');
+      } catch (err) {
+        showToast('CSV export failed: ' + err.message, 'error');
       }
     }
 
@@ -1288,7 +2637,7 @@
         `;
         document.getElementById('actionModal').classList.remove('hidden');
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
     }
 
@@ -1300,53 +2649,155 @@
         const { error } = await sbClient.from('sos_reports').update({ status, admin_notes }).eq('id', id);
         if (error) throw error;
         closeModal();
+        showToast('SOS docket successfully updated!', 'success');
         loadSosReports();
+        loadActivityFeed();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
     }
 
-    // 2. Volunteers CRM
+    // ==========================================
+    // 2. VOLUNTEERS CRM (ENHANCED)
+    // ==========================================
+    let volPage = 1;
+    const volLimit = 20;
+    let _activeVolunteerForNote = null;
+
     async function loadVolunteers() {
       const container = document.getElementById('volunteersListContainer');
-      const status = document.getElementById('filterVolStatus').value;
-      container.innerHTML = `<div class="text-center py-8 text-slate-400">Loading volunteers...</div>`;
+      const status = document.getElementById('filterVolStatus')?.value || 'all';
+      const search = (document.getElementById('searchVol')?.value || '').trim().toLowerCase();
+      container.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs flex items-center justify-center gap-2"><span class="material-symbols-outlined animate-spin text-base">progress_activity</span> Loading volunteer pipeline...</div>`;
 
       try {
-        let query = sbClient.from('volunteers').select('*');
+        let query = sbClient.from('volunteers').select('*', { count: 'exact' });
         if (status && status !== 'all') {
           query = query.eq('status', status);
         }
-        const { data: volunteers, error } = await query.order('created_at', { ascending: false });
+        if (search) {
+          query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%,phone.ilike.%${search}%,city.ilike.%${search}%`);
+        }
+
+        const offset = (volPage - 1) * volLimit;
+        const { data: volunteers, count, error } = await query
+          .order('created_at', { ascending: false })
+          .range(offset, offset + volLimit - 1);
+
         if (error) throw error;
 
+        const totalPages = Math.ceil((count || 0) / volLimit);
+        renderPagination('volPagination', volPage, totalPages, 'goToVolPage');
+
         if (!volunteers || volunteers.length === 0) {
-          container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 border border-slate-100">No volunteer applications in this status.</div>`;
+          container.innerHTML = `
+            <div class="bg-white p-12 rounded-3xl text-center border border-slate-200/80 shadow-2xs space-y-3">
+              <div class="w-14 h-14 rounded-3xl bg-amber-50 text-amber-700 mx-auto flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl">group_off</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">No volunteer applications found</h4>
+              <p class="text-xs text-slate-500 max-w-sm mx-auto">No candidate records match this status or search query.</p>
+              <button onclick="document.getElementById('filterVolStatus').value='all';document.getElementById('searchVol').value='';volPage=1;loadVolunteers();" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">Clear Filters</button>
+            </div>
+          `;
           return;
         }
 
-        container.innerHTML = volunteers.map(v => `
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg">${v.tracking_id}</span>
-                <span class="text-xs px-2 py-0.5 rounded-full font-bold uppercase ${v.status === 'approved' ? 'bg-emerald-100 text-emerald-800' : v.status === 'rejected' ? 'bg-red-100 text-red-800' : 'bg-slate-100 text-slate-700'}">${v.status}</span>
+        container.innerHTML = volunteers.map(v => {
+          const statusPill = v.status === 'approved'
+            ? 'bg-emerald-100 text-emerald-800'
+            : v.status === 'contacted'
+            ? 'bg-sky-100 text-sky-800'
+            : v.status === 'rejected'
+            ? 'bg-red-100 text-red-800'
+            : 'bg-slate-100 text-slate-700';
+
+          return `
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-amber-200 transition">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-xs font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-lg">${escapeHtml(v.tracking_id)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full font-bold uppercase ${statusPill}">${escapeHtml(v.status)}</span>
+                  <span class="text-xs text-slate-400 flex items-center gap-1 font-medium">
+                    <span class="material-symbols-outlined text-xs">schedule</span>
+                    ${timeAgo(v.created_at)}
+                  </span>
+                  ${v.training_completed ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200 flex items-center gap-0.5"><span class="material-symbols-outlined text-xs">verified</span> POCSO Trained</span>' : ''}
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">${escapeHtml(v.full_name)} (${escapeHtml(v.city || 'Rajasthan')}) — ${escapeHtml(v.preferred_role)}</h4>
+                <p class="text-xs text-slate-500 mt-0.5">Email: ${escapeHtml(v.email)} | Mobile: ${escapeHtml(v.phone)} | Availability: ${escapeHtml(v.weekly_availability_hours)}</p>
+                ${v.admin_notes ? `<p class="text-[11px] text-slate-600 bg-slate-50 p-2 rounded-xl mt-2 italic border border-slate-100">Notes: "${escapeHtml(v.admin_notes)}"</p>` : ''}
               </div>
-              <h4 class="text-sm font-bold text-slate-900">${v.full_name} (${v.city}) — ${v.preferred_role}</h4>
-              <p class="text-xs text-slate-500 mt-0.5">Email: ${v.email} | Mobile: ${v.phone} | Availability: ${v.weekly_availability_hours}</p>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button onclick="openVolunteerNoteModal('${v.id}', '${escapeHtml(v.full_name)}', '${v.status}', '${escapeHtml(v.admin_notes || '')}', ${!!v.training_completed})" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-semibold rounded-xl transition flex items-center gap-1 shadow-2xs" title="Interview Notes">
+                  <span class="material-symbols-outlined text-sm">edit_note</span> Notes
+                </button>
+                <button onclick="updateVolunteerStatus('${v.id}', 'approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">Approve</button>
+                <button onclick="updateVolunteerStatus('${v.id}', 'rejected')" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition">Reject</button>
+                <button onclick="openPromoteVolunteerModal('${v.id}', '${v.full_name.replace(/'/g, "\\'")}', '${v.email}')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1 shadow-xs">
+                  <span class="material-symbols-outlined text-sm">badge</span>
+                  <span>Promote</span>
+                </button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <button onclick="updateVolunteerStatus('${v.id}', 'approved')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl transition">Approve</button>
-              <button onclick="updateVolunteerStatus('${v.id}', 'rejected')" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white text-xs font-semibold rounded-xl transition">Reject</button>
-              <button onclick="openPromoteVolunteerModal('${v.id}', '${v.full_name.replace(/'/g, "\\'")}', '${v.email}')" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl transition flex items-center gap-1 shadow-xs">
-                <span class="material-symbols-outlined text-sm">badge</span>
-                <span>Promote to Staff</span>
-              </button>
-            </div>
-          </div>
-        `).join('');
+          `;
+        }).join('');
+
       } catch (err) {
-        container.innerHTML = `<div class="p-4 bg-red-50 text-red-700 text-xs rounded-xl">${err.message}</div>`;
+        container.innerHTML = `<div class="p-4 bg-red-50 text-red-700 text-xs rounded-xl">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function goToVolPage(page) {
+      volPage = page;
+      loadVolunteers();
+    }
+
+    const debounceVolSearch = debounce(() => {
+      volPage = 1;
+      loadVolunteers();
+    }, 300);
+
+    function openVolunteerNoteModal(id, fullName, status, notes, training) {
+      _activeVolunteerForNote = id;
+      document.getElementById('volNoteTitle').innerText = `Notes: ${fullName}`;
+      document.getElementById('volNoteStatus').value = status || 'new';
+      document.getElementById('volNoteText').value = notes || '';
+      document.getElementById('volNoteTraining').checked = !!training;
+      document.getElementById('volunteerNoteModal').classList.remove('hidden');
+    }
+
+    function closeVolunteerNoteModal() {
+      document.getElementById('volunteerNoteModal')?.classList.add('hidden');
+      _activeVolunteerForNote = null;
+    }
+
+    async function saveVolunteerNote() {
+      if (!_activeVolunteerForNote) return;
+      const btn = document.getElementById('btnSaveVolNote');
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+
+      const status = document.getElementById('volNoteStatus').value;
+      const admin_notes = document.getElementById('volNoteText').value.trim();
+      const training_completed = document.getElementById('volNoteTraining').checked;
+
+      try {
+        const { error } = await sbClient.from('volunteers').update({
+          status,
+          admin_notes,
+          training_completed
+        }).eq('id', _activeVolunteerForNote);
+
+        if (error) throw error;
+        closeVolunteerNoteModal();
+        showToast('Volunteer interview updates saved!', 'success');
+        loadVolunteers();
+      } catch (err) {
+        showToast('Failed to save volunteer notes: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Save Updates';
       }
     }
 
@@ -1354,53 +2805,135 @@
       try {
         const { error } = await sbClient.from('volunteers').update({ status }).eq('id', id);
         if (error) throw error;
+        showToast(`Volunteer status updated to ${status}`, 'success');
         loadVolunteers();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
     }
 
-    // 3. Donations Register
+    async function exportVolunteersCsv() {
+      showToast('Generating volunteers CSV export...', 'info', 2000);
+      try {
+        const { data: vols, error } = await sbClient
+          .from('volunteers')
+          .select('tracking_id, full_name, email, phone, city, preferred_role, weekly_availability_hours, status, training_completed, admin_notes, created_at')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        if (!vols || vols.length === 0) {
+          showToast('No volunteer records to export', 'warning');
+          return;
+        }
+
+        const headers = ['Tracking ID', 'Full Name', 'Email', 'Phone', 'City', 'Preferred Role', 'Availability', 'Status', 'POCSO Trained', 'Coordinator Notes', 'Applied At'];
+        const rows = vols.map(v => [
+          `"${v.tracking_id || ''}"`,
+          `"${(v.full_name || '').replace(/"/g, '""')}"`,
+          `"${v.email || ''}"`,
+          `"${v.phone || ''}"`,
+          `"${(v.city || '').replace(/"/g, '""')}"`,
+          `"${(v.preferred_role || '').replace(/"/g, '""')}"`,
+          `"${(v.weekly_availability_hours || '').replace(/"/g, '""')}"`,
+          `"${v.status || ''}"`,
+          v.training_completed ? 'YES' : 'NO',
+          `"${(v.admin_notes || '').replace(/"/g, '""')}"`,
+          `"${new Date(v.created_at).toISOString()}"`
+        ]);
+
+        const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        downloadCsvFile(csvContent, `tgf-volunteers-roster-${new Date().toISOString().slice(0, 10)}.csv`);
+        showToast('Volunteer roster exported successfully!', 'success');
+      } catch (err) {
+        showToast('CSV export failed: ' + err.message, 'error');
+      }
+    }
+
+    // ==========================================
+    // 3. DONATIONS REGISTER (ENHANCED)
+    // ==========================================
+    let donPage = 1;
+    const donLimit = 20;
+
     async function loadDonations() {
       const container = document.getElementById('donationsListContainer');
-      container.innerHTML = `<div class="text-center py-8 text-slate-400">Loading donation ledger...</div>`;
+      const receiptFilter = document.getElementById('filterDonReceipt')?.value || 'all';
+      const search = (document.getElementById('searchDon')?.value || '').trim().toLowerCase();
+      container.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs flex items-center justify-center gap-2"><span class="material-symbols-outlined animate-spin text-base">progress_activity</span> Loading statutory donation register...</div>`;
 
       try {
-        const { data: donations, error } = await sbClient.from('donations').select('*').order('created_at', { ascending: false });
+        let query = sbClient.from('donations').select('*', { count: 'exact' });
+        if (receiptFilter === 'issued') query = query.eq('receipt_80g_issued', true);
+        if (receiptFilter === 'pending') query = query.eq('receipt_80g_issued', false);
+        if (search) {
+          query = query.or(`donor_name.ilike.%${search}%,donor_email.ilike.%${search}%,tracking_id.ilike.%${search}%,pan_number.ilike.%${search}%`);
+        }
+
+        const offset = (donPage - 1) * donLimit;
+        const { data: donations, count, error } = await query
+          .order('created_at', { ascending: false })
+          .range(offset, offset + donLimit - 1);
+
         if (error) throw error;
 
+        const totalPages = Math.ceil((count || 0) / donLimit);
+        renderPagination('donPagination', donPage, totalPages, 'goToDonPage');
+
         if (!donations || donations.length === 0) {
-          container.innerHTML = `<div class="bg-white p-8 rounded-2xl text-center text-slate-400 border border-slate-100">No donations logged yet.</div>`;
+          container.innerHTML = `
+            <div class="bg-white p-12 rounded-3xl text-center border border-slate-200/80 shadow-2xs space-y-3">
+              <div class="w-14 h-14 rounded-3xl bg-emerald-50 text-emerald-700 mx-auto flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl">savings</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">No donation records found</h4>
+              <p class="text-xs text-slate-500 max-w-sm mx-auto">No contributions matched the active filter or search keyword.</p>
+              <button onclick="document.getElementById('filterDonReceipt').value='all';document.getElementById('searchDon').value='';donPage=1;loadDonations();" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">Clear Filters</button>
+            </div>
+          `;
           return;
         }
 
         container.innerHTML = donations.map(d => `
-          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-emerald-200 transition">
             <div>
-              <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-lg">${d.tracking_id}</span>
+              <div class="flex flex-wrap items-center gap-2 mb-1">
+                <span class="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-lg">${escapeHtml(d.tracking_id)}</span>
                 <span class="text-xs font-bold text-slate-700">₹${Number(d.amount).toLocaleString('en-IN')}</span>
                 ${d.receipt_80g_issued ? '<span class="text-xs bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-full font-bold">80G Issued</span>' : '<span class="text-xs bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full font-bold">Receipt Pending</span>'}
+                <span class="text-xs text-slate-400 font-medium">${timeAgo(d.created_at)}</span>
               </div>
-              <h4 class="text-sm font-bold text-slate-900">${d.donor_name} &lt;${d.donor_email}&gt;</h4>
-              <p class="text-xs text-slate-500 mt-0.5">PAN: ${d.pan_number || 'Not provided'} | Mode: ${d.payment_method} | Date: ${new Date(d.created_at).toLocaleDateString('en-IN')}</p>
+              <h4 class="text-sm font-bold text-slate-900">${escapeHtml(d.donor_name)} &lt;${escapeHtml(d.donor_email)}&gt;</h4>
+              <p class="text-xs text-slate-500 mt-0.5">PAN: ${escapeHtml(d.pan_number) || 'Not provided'} | Mode: ${escapeHtml(d.payment_method)} | Date: ${new Date(d.created_at).toLocaleDateString('en-IN')}</p>
             </div>
             ${!d.receipt_80g_issued ? `
-              <button onclick="toggle80GReceipt('${d.id}', true)" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1 transition">
+              <button onclick="toggle80GReceipt('${d.id}', true)" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-xl flex items-center gap-1.5 transition shadow-2xs">
                 <span class="material-symbols-outlined text-base">receipt</span> Issue 80G Receipt
               </button>
             ` : `
-              <span class="text-xs font-mono text-slate-400">${d.receipt_tracking_id || 'Issued'}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-xl border border-emerald-200">${escapeHtml(d.receipt_tracking_id) || 'Issued'}</span>
+              </div>
             `}
           </div>
         `).join('');
+
       } catch (err) {
-        container.innerHTML = `<div class="p-4 bg-red-50 text-red-700 text-xs rounded-xl">${err.message}</div>`;
+        container.innerHTML = `<div class="p-4 bg-red-50 text-red-700 text-xs rounded-xl">${escapeHtml(err.message)}</div>`;
       }
     }
 
+    function goToDonPage(page) {
+      donPage = page;
+      loadDonations();
+    }
+
+    const debounceDonSearch = debounce(() => {
+      donPage = 1;
+      loadDonations();
+    }, 300);
+
     async function toggle80GReceipt(id, markReceiptIssued) {
-      if (!confirm('Issue official 80G statutory receipt docket for this donation?')) return;
+      if (!await showConfirm('Issue official 80G statutory receipt docket for this donation?', 'Issue Statutory 80G Docket', 'Issue 80G Receipt', false)) return;
       try {
         const receiptDocket = 'TGF-REC-' + Date.now().toString(36).toUpperCase();
         const { error } = await sbClient.from('donations').update({
@@ -1410,9 +2943,486 @@
         }).eq('id', id);
 
         if (error) throw error;
+        showToast('80G Receipt successfully generated & docketed!', 'success');
         loadDonations();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function exportDonationsCsv() {
+      showToast('Generating donations register CSV...', 'info', 2000);
+      try {
+        const { data: donations, error } = await sbClient
+          .from('donations')
+          .select('tracking_id, donor_name, donor_email, amount, pan_number, payment_method, receipt_80g_issued, receipt_tracking_id, receipt_issued_at, created_at')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        if (!donations || donations.length === 0) {
+          showToast('No donation records to export', 'warning');
+          return;
+        }
+
+        const headers = ['Tracking ID', 'Donor Name', 'Email', 'Amount (INR)', 'PAN', 'Payment Method', '80G Issued', 'Receipt Docket', 'Issued Date', 'Donation Date'];
+        const rows = donations.map(d => [
+          `"${d.tracking_id || ''}"`,
+          `"${(d.donor_name || '').replace(/"/g, '""')}"`,
+          `"${d.donor_email || ''}"`,
+          d.amount || 0,
+          `"${d.pan_number || ''}"`,
+          `"${d.payment_method || ''}"`,
+          d.receipt_80g_issued ? 'YES' : 'NO',
+          `"${d.receipt_tracking_id || ''}"`,
+          `"${d.receipt_issued_at ? new Date(d.receipt_issued_at).toISOString() : ''}"`,
+          `"${new Date(d.created_at).toISOString()}"`
+        ]);
+
+        const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        downloadCsvFile(csvContent, `tgf-donations-80g-register-${new Date().toISOString().slice(0, 10)}.csv`);
+        showToast('Donations register exported successfully!', 'success');
+      } catch (err) {
+        showToast('CSV export failed: ' + err.message, 'error');
+      }
+    }
+
+    // ==========================================
+    // 4. CONTACT INQUIRIES CRM
+    // ==========================================
+    let contactPage = 1;
+    const contactLimit = 20;
+    let _activeInquiryForReply = null;
+
+    async function loadContactInquiries() {
+      const container = document.getElementById('contactsListContainer');
+      const status = document.getElementById('filterContactStatus')?.value || 'all';
+      const search = (document.getElementById('searchContact')?.value || '').trim().toLowerCase();
+      container.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs flex items-center justify-center gap-2"><span class="material-symbols-outlined animate-spin text-base">progress_activity</span> Loading contact inquiries...</div>`;
+
+      try {
+        let query = sbClient.from('contact_inquiries').select('*', { count: 'exact' });
+        if (status && status !== 'all') {
+          query = query.eq('status', status);
+        }
+        if (search) {
+          query = query.or(`full_name.ilike.%${search}%,email.ilike.%${search}%,subject.ilike.%${search}%,message.ilike.%${search}%`);
+        }
+
+        const offset = (contactPage - 1) * contactLimit;
+        const { data: inquiries, count, error } = await query
+          .order('created_at', { ascending: false })
+          .range(offset, offset + contactLimit - 1);
+
+        if (error) throw error;
+
+        const totalPages = Math.ceil((count || 0) / contactLimit);
+        renderPagination('contactsPagination', contactPage, totalPages, 'goToContactPage');
+
+        if (!inquiries || inquiries.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white p-12 rounded-3xl text-center border border-slate-200/80 shadow-2xs space-y-3">
+              <div class="w-14 h-14 rounded-3xl bg-teal-50 text-teal-700 mx-auto flex items-center justify-center">
+                <span class="material-symbols-outlined text-3xl">mark_email_read</span>
+              </div>
+              <h4 class="text-sm font-bold text-slate-900">All inquiries resolved</h4>
+              <p class="text-xs text-slate-500 max-w-sm mx-auto">There are no citizen messages matching this status or keyword.</p>
+              <button onclick="document.getElementById('filterContactStatus').value='all';document.getElementById('searchContact').value='';contactPage=1;loadContactInquiries();" class="px-4 py-2 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">Clear Filters</button>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = inquiries.map(c => {
+          const statusPill = c.status === 'replied'
+            ? 'bg-emerald-100 text-emerald-800'
+            : c.status === 'closed'
+            ? 'bg-slate-100 text-slate-600'
+            : 'bg-amber-100 text-amber-800';
+
+          return `
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row md:items-start justify-between gap-4 hover:border-teal-200 transition">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-xs font-mono font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-lg">${escapeHtml(c.tracking_id)}</span>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full font-bold uppercase ${statusPill}">${escapeHtml(c.status || 'new')}</span>
+                  <span class="text-xs text-slate-400 flex items-center gap-1 font-medium">
+                    <span class="material-symbols-outlined text-xs">schedule</span>
+                    ${timeAgo(c.created_at)}
+                  </span>
+                </div>
+                <h4 class="text-sm font-bold text-slate-900">${escapeHtml(c.full_name)} &lt;${escapeHtml(c.email)}&gt;</h4>
+                <p class="text-xs text-slate-600 font-semibold mt-0.5">Subject: ${escapeHtml(c.subject || 'General Inquiry')}</p>
+                <div class="mt-2 text-xs text-slate-700 bg-slate-50/80 p-3 rounded-xl border border-slate-100 leading-relaxed max-w-2xl">
+                  ${escapeHtml(c.message)}
+                </div>
+                ${c.admin_reply_note ? `
+                  <div class="mt-2 text-[11px] text-teal-900 bg-teal-50/60 p-2.5 rounded-xl border border-teal-200/60 flex items-start gap-1.5">
+                    <span class="material-symbols-outlined text-sm text-teal-700 shrink-0">reply</span>
+                    <div>
+                      <strong class="font-bold">Staff Resolution Note:</strong> ${escapeHtml(c.admin_reply_note)}
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <a href="mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Re: ' + (c.subject || 'Inquiry') + ' [' + c.tracking_id + ']')}" class="px-3 py-1.5 bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200 text-xs font-semibold rounded-xl flex items-center gap-1 transition" title="Draft email to citizen">
+                  <span class="material-symbols-outlined text-sm">mail</span> Email
+                </a>
+                <button onclick="openContactReplyModal('${c.tracking_id}', '${escapeHtml(c.full_name)}', '${escapeHtml(c.email)}', '${escapeHtml(c.subject || '')}', '${escapeHtml(c.message)}', '${c.status}', '${escapeHtml(c.admin_reply_note || '')}')" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold rounded-xl transition flex items-center gap-1">
+                  <span class="material-symbols-outlined text-sm">edit</span> Manage Docket
+                </button>
+                <button onclick="updateContactStatusDirect('${c.tracking_id}', 'closed')" class="px-3 py-1.5 bg-slate-50 hover:bg-slate-100 text-slate-600 border border-slate-200 text-xs font-semibold rounded-xl transition">
+                  Close
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+      } catch (err) {
+        container.innerHTML = `<div class="p-4 bg-red-50 text-red-700 text-xs rounded-xl">${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function goToContactPage(page) {
+      contactPage = page;
+      loadContactInquiries();
+    }
+
+    const debounceContactSearch = debounce(() => {
+      contactPage = 1;
+      loadContactInquiries();
+    }, 300);
+
+    function openContactReplyModal(trackingId, fullName, email, subject, message, status, replyNote) {
+      _activeInquiryForReply = trackingId;
+      document.getElementById('contactReplyTitle').innerText = `Inquiry ${trackingId}`;
+      document.getElementById('contactReplyUser').innerText = `${fullName} (${email})`;
+      document.getElementById('contactReplySubject').innerText = subject || 'General Inquiry';
+      document.getElementById('contactReplyMessage').innerText = message;
+      document.getElementById('contactReplyStatus').value = status || 'new';
+      document.getElementById('contactReplyNote').value = replyNote || '';
+      document.getElementById('contactDirectMailto').href = `mailto:${encodeURIComponent(email)}?subject=${encodeURIComponent('Re: ' + (subject || 'Inquiry') + ' [' + trackingId + ']')}`;
+      document.getElementById('contactReplyModal').classList.remove('hidden');
+    }
+
+    function closeContactReplyModal() {
+      document.getElementById('contactReplyModal')?.classList.add('hidden');
+      _activeInquiryForReply = null;
+    }
+
+    async function saveContactReply() {
+      if (!_activeInquiryForReply) return;
+      const btn = document.getElementById('btnSaveContactReply');
+      btn.disabled = true;
+      btn.innerText = 'Saving...';
+
+      const status = document.getElementById('contactReplyStatus').value;
+      const admin_reply_note = document.getElementById('contactReplyNote').value.trim();
+
+      try {
+        const token = currentSession?.access_token;
+        const res = await fetch('/api/admin/contact-inquiries', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            tracking_id: _activeInquiryForReply,
+            status,
+            admin_reply_note
+          })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Failed to update inquiry docket.');
+
+        closeContactReplyModal();
+        showToast('Contact inquiry docket updated!', 'success');
+        loadContactInquiries();
+        loadActivityFeed();
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Save Docket';
+      }
+    }
+
+    async function updateContactStatusDirect(trackingId, status) {
+      try {
+        const token = currentSession?.access_token;
+        const res = await fetch('/api/admin/contact-inquiries', {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            tracking_id: trackingId,
+            status
+          })
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Status update failed.');
+        showToast(`Inquiry marked as ${status}`, 'success');
+        loadContactInquiries();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    }
+
+    async function exportContactsCsv() {
+      showToast('Generating contact inquiries CSV...', 'info', 2000);
+      try {
+        const { data: inquiries, error } = await sbClient
+          .from('contact_inquiries')
+          .select('tracking_id, full_name, email, phone, subject, message, status, admin_reply_note, created_at')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        if (!inquiries || inquiries.length === 0) {
+          showToast('No inquiry records to export', 'warning');
+          return;
+        }
+
+        const headers = ['Tracking ID', 'Full Name', 'Email', 'Phone', 'Subject', 'Message', 'Status', 'Staff Reply Note', 'Submitted At'];
+        const rows = inquiries.map(c => [
+          `"${c.tracking_id || ''}"`,
+          `"${(c.full_name || '').replace(/"/g, '""')}"`,
+          `"${c.email || ''}"`,
+          `"${c.phone || ''}"`,
+          `"${(c.subject || '').replace(/"/g, '""')}"`,
+          `"${(c.message || '').replace(/"/g, '""')}"`,
+          `"${c.status || 'new'}"`,
+          `"${(c.admin_reply_note || '').replace(/"/g, '""')}"`,
+          `"${new Date(c.created_at).toISOString()}"`
+        ]);
+
+        const csvContent = [headers.join(','), ...rows.map(e => e.join(','))].join('\n');
+        downloadCsvFile(csvContent, `tgf-contact-inquiries-${new Date().toISOString().slice(0, 10)}.csv`);
+        showToast('Contact inquiries exported successfully!', 'success');
+      } catch (err) {
+        showToast('CSV export failed: ' + err.message, 'error');
+      }
+    }
+
+    // ==========================================
+    // 5. AUDIT LOG VIEWER (SUPER ADMIN)
+    // ==========================================
+    let auditPage = 1;
+    const auditLimit = 25;
+
+    async function loadAuditLog(page = 1) {
+      auditPage = page;
+      const tbody = document.getElementById('fullAuditLogsTableBody');
+      const actionFilter = (document.getElementById('filterAuditAction')?.value || '').trim();
+      if (!tbody) return;
+
+      tbody.innerHTML = `<tr><td colspan="5" class="py-12 text-center text-slate-400 text-xs flex items-center justify-center gap-2"><span class="material-symbols-outlined animate-spin text-base">progress_activity</span> Loading security audit trail...</td></tr>`;
+
+      try {
+        const token = currentSession?.access_token;
+        if (!token) return;
+
+        let url = `/api/admin/audit-log?page=${auditPage}&limit=${auditLimit}`;
+        if (actionFilter) url += `&action=${encodeURIComponent(actionFilter)}`;
+
+        const res = await fetch(url, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await res.json();
+        if (!data.success) throw new Error(data.error || 'Failed to retrieve audit log.');
+
+        const logs = data.data || [];
+        renderPagination('auditLogPagination', auditPage, data.totalPages || 1, 'goToAuditPage');
+
+        if (logs.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-xs">No audit entries matching filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = logs.map(l => {
+          const dateStr = new Date(l.created_at).toLocaleString('en-IN', {
+            dateStyle: 'medium',
+            timeStyle: 'short'
+          });
+          const metaStr = l.metadata ? (typeof l.metadata === 'object' ? JSON.stringify(l.metadata) : l.metadata) : '—';
+
+          return `
+            <tr class="hover:bg-slate-50/80 dark:hover:bg-slate-800 transition">
+              <td class="py-3 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">${dateStr}</td>
+              <td class="py-3 px-4 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">${escapeHtml(l.admin_name || 'Admin')}</td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-purple-100 text-purple-900 border border-purple-200">${escapeHtml(l.action)}</span>
+              </td>
+              <td class="py-3 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">${escapeHtml(l.resource_type || '')} ${l.resource_id ? `[${escapeHtml(l.resource_id)}]` : ''}</td>
+              <td class="py-3 px-4 font-mono text-[10px] text-slate-500 max-w-xs truncate" title="${escapeHtml(metaStr)}">${escapeHtml(metaStr)}</td>
+            </tr>
+          `;
+        }).join('');
+
+      } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-red-600 text-xs">Error: ${escapeHtml(err.message)}</td></tr>`;
+      }
+    }
+
+    function goToAuditPage(page) {
+      loadAuditLog(page);
+    }
+
+    const debounceAuditSearch = debounce(() => {
+      loadAuditLog(1);
+    }, 300);
+
+    // ==========================================
+    // 6. SCHEMES REORDERING
+    // ==========================================
+    async function moveSchemeOrder(schemeId, direction) {
+      const idx = loadedSchemes.findIndex(s => s.id === schemeId);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= loadedSchemes.length) {
+        showToast(direction < 0 ? 'Already at the top' : 'Already at the bottom', 'info', 1500);
+        return;
+      }
+
+      const currentScheme = loadedSchemes[idx];
+      const targetScheme = loadedSchemes[targetIdx];
+
+      try {
+        const tempOrder = targetScheme.display_order || targetIdx;
+        const currentOrder = currentScheme.display_order || idx;
+
+        await Promise.all([
+          sbClient.from('schemes').update({ display_order: tempOrder }).eq('id', currentScheme.id),
+          sbClient.from('schemes').update({ display_order: currentOrder }).eq('id', targetScheme.id)
+        ]);
+
+        showToast('Scheme order updated!', 'success');
+        await loadSchemes();
+      } catch (err) {
+        showToast('Failed to reorder schemes: ' + err.message, 'error');
+      }
+    }
+
+    // ==========================================
+    // 7. STORIES PREVIEW & REORDERING
+    // ==========================================
+    function openStoryPreview(storyId) {
+      const story = (loadedStories || []).find(s => s.id === storyId);
+      if (!story) {
+        showToast('Story details could not be loaded.', 'error');
+        return;
+      }
+
+      const meta = parseStoryContent(story.content);
+      const coverSrc = story.cover_cloudinary_id
+        ? (story.cover_cloudinary_id.startsWith('http') || story.cover_cloudinary_id.startsWith('images/') 
+            ? story.cover_cloudinary_id 
+            : `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_1200/${story.cover_cloudinary_id}`)
+        : null;
+
+      const modal = document.getElementById('storyPreviewModal');
+      const container = document.getElementById('storyPreviewContent');
+
+      container.innerHTML = `
+        <div class="space-y-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-deep-orange uppercase tracking-wider">${escapeHtml(story.category)}</span>
+              <span class="text-slate-300">•</span>
+              <span class="text-xs text-slate-500">${story.created_at ? new Date(story.created_at).toLocaleDateString('en-IN', { month: 'long', day: 'numeric', year: 'numeric' }) : 'Recent'}</span>
+              <span class="text-slate-300">•</span>
+              <span class="text-xs text-slate-500">${escapeHtml(story.broad_region)}</span>
+            </div>
+            <span class="text-xs px-2.5 py-0.5 rounded-full font-bold ${story.is_published ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">
+              ${story.is_published ? 'Published' : 'Draft'}
+            </span>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold font-serif text-slate-900 leading-tight">${escapeHtml(story.title)}</h2>
+
+          ${coverSrc ? `
+            <div class="w-full aspect-[16/9] rounded-2xl overflow-hidden shadow-sm bg-slate-100">
+              <img src="${coverSrc}" alt="${escapeHtml(story.title)}" class="w-full h-full object-cover">
+            </div>
+          ` : ''}
+
+          ${meta.quote ? `
+            <div class="p-4 bg-amber-50/70 border-l-4 border-l-deep-orange rounded-r-2xl italic text-sm text-amber-950 font-serif">
+              "${escapeHtml(meta.quote)}"
+              ${meta.quoteAuthor ? `<span class="block not-italic text-xs font-bold text-amber-900 mt-1 font-sans">— ${escapeHtml(meta.quoteAuthor)}</span>` : ''}
+            </div>
+          ` : ''}
+
+          <div class="text-sm text-slate-700 leading-relaxed space-y-3 whitespace-pre-wrap font-sans">
+            ${escapeHtml(meta.body || '')}
+          </div>
+
+          ${meta.videoUrl ? `
+            <div class="p-4 bg-slate-50 rounded-2xl border border-slate-200 space-y-2">
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-base text-rose-600">play_circle</span> Attached Media / Video
+              </p>
+              <a href="${meta.videoUrl}" target="_blank" class="text-xs text-deep-orange hover:underline font-semibold flex items-center gap-1 break-all">
+                ${escapeHtml(meta.videoUrl)} <span class="material-symbols-outlined text-sm">open_in_new</span>
+              </a>
+            </div>
+          ` : ''}
+
+          ${Array.isArray(meta.gallery) && meta.gallery.length > 0 ? `
+            <div>
+              <p class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Ground Casework Gallery (${meta.gallery.length} photos)</p>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${meta.gallery.map(img => `
+                  <img src="${img.startsWith('http') || img.startsWith('images/') ? img : `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/f_auto,q_auto,w_400/${img}`}" class="w-full aspect-video object-cover rounded-xl border border-slate-200">
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="flex justify-end gap-2 pt-4 border-t border-slate-100">
+            <button onclick="closeStoryPreview()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Close</button>
+            <button onclick="closeStoryPreview();openEditStoryModal('${story.id}')" class="px-4 py-2 text-xs font-semibold bg-deep-orange hover:bg-deep-orange-hover text-white rounded-xl flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm">edit</span> Edit This Story
+            </button>
+          </div>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function closeStoryPreview() {
+      document.getElementById('storyPreviewModal')?.classList.add('hidden');
+    }
+
+    async function moveStoryOrder(storyId, direction) {
+      const idx = loadedStories.findIndex(s => s.id === storyId);
+      if (idx === -1) return;
+      const targetIdx = idx + direction;
+      if (targetIdx < 0 || targetIdx >= loadedStories.length) {
+        showToast(direction < 0 ? 'Already at the top' : 'Already at the bottom', 'info', 1500);
+        return;
+      }
+
+      const currentStory = loadedStories[idx];
+      const targetStory = loadedStories[targetIdx];
+
+      try {
+        const tempOrder = targetStory.display_order || targetIdx;
+        const currentOrder = currentStory.display_order || idx;
+
+        await Promise.all([
+          sbClient.from('stories').update({ display_order: tempOrder }).eq('id', currentStory.id),
+          sbClient.from('stories').update({ display_order: currentOrder }).eq('id', targetStory.id)
+        ]);
+
+        showToast('Story order updated!', 'success');
+        await loadStories();
+      } catch (err) {
+        showToast('Failed to reorder stories: ' + err.message, 'error');
       }
     }
 
@@ -1493,11 +3503,17 @@
                     <span class="material-symbols-outlined text-sm">edit</span>
                     <span>Edit Scheme</span>
                   </button>
-                  <div class="flex items-center gap-1.5">
-                    <button onclick="handleToggleSchemeStatus('${s.id}', ${!s.is_published})" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl border transition ${s.is_published ? 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'}">
+                  <div class="flex items-center gap-1">
+                    <button onclick="moveSchemeOrder('${s.id}', -1)" class="p-1 hover:bg-slate-100 text-slate-500 hover:text-slate-900 rounded-lg transition" title="Move Up in Display Order">
+                      <span class="material-symbols-outlined text-sm">arrow_upward</span>
+                    </button>
+                    <button onclick="moveSchemeOrder('${s.id}', 1)" class="p-1 hover:bg-slate-100 text-slate-500 hover:text-slate-900 rounded-lg transition" title="Move Down in Display Order">
+                      <span class="material-symbols-outlined text-sm">arrow_downward</span>
+                    </button>
+                    <button onclick="handleToggleSchemeStatus('${s.id}', ${!s.is_published})" class="px-2 py-1 text-xs font-semibold rounded-xl border transition ${s.is_published ? 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'}">
                       ${s.is_published ? 'Unpublish' : 'Publish'}
                     </button>
-                    <button onclick="handleDeleteScheme('${s.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-xl transition" title="Delete scheme">
+                    <button onclick="handleDeleteScheme('${s.id}')" class="p-1 text-red-600 hover:bg-red-50 rounded-xl transition" title="Delete scheme">
                       <span class="material-symbols-outlined text-base">delete</span>
                     </button>
                   </div>
@@ -1515,7 +3531,7 @@
     function openEditSchemeModal(schemeId) {
       const scheme = loadedSchemes.find(s => s.id === schemeId);
       if (!scheme) {
-        alert('Scheme details not found. Please refresh.');
+        showToast('Scheme details not found. Please refresh.', 'warning');
         return;
       }
 
@@ -1724,7 +3740,7 @@
         closeModal();
         await loadSchemes();
       } catch (err) {
-        alert('Failed to publish scheme: ' + err.message);
+        showToast('Failed to publish scheme: ' + err.message, 'error');
         btn.disabled = false;
         btn.innerHTML = `<span class="material-symbols-outlined text-sm">publish</span><span>Publish Scheme</span>`;
       }
@@ -1758,7 +3774,7 @@
         closeModal();
         await loadSchemes();
       } catch (err) {
-        alert('Failed to update scheme: ' + err.message);
+        showToast('Failed to update scheme: ' + err.message, 'error');
         btn.disabled = false;
         btn.innerHTML = `<span class="material-symbols-outlined text-sm">save</span><span>Update Scheme</span>`;
       }
@@ -1773,18 +3789,18 @@
         if (error) throw error;
         await loadSchemes();
       } catch (err) {
-        alert('Failed to update scheme status: ' + err.message);
+        showToast('Failed to update scheme status: ' + err.message, 'error');
       }
     }
 
     async function handleDeleteScheme(id) {
-      if (!confirm('Are you sure you want to delete this government scheme?')) return;
+      if (!await showConfirm('Are you sure you want to delete this government scheme? This will remove it from the citizen portal.', 'Delete Government Scheme', 'Delete Scheme', true)) return;
       try {
         const { error } = await sbClient.from('schemes').delete().eq('id', id);
         if (error) throw error;
         await loadSchemes();
       } catch (err) {
-        alert('Failed to delete scheme: ' + err.message);
+        showToast('Failed to delete scheme: ' + err.message, 'error');
       }
     }
 
@@ -1829,7 +3845,7 @@
           preview.classList.remove('hidden');
         }
       } catch (err) {
-        alert('Photo upload note: ' + err.message + '\nYou can also paste a direct image URL or path.');
+        showToast('Photo upload note: ' + err.message, 'info');
       }
     }
 
@@ -2030,20 +4046,30 @@
 
               <div class="border-t pt-3 mt-1 space-y-2.5">
                 <div class="flex items-center justify-between pt-1 text-xs">
-                  <div class="flex items-center gap-2">
-                    <button onclick="openEditStoryModal('${s.id}')" class="px-3 py-1.5 text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl transition flex items-center gap-1 shadow-2xs">
-                      <span class="material-symbols-outlined text-sm">edit</span>
-                      <span>Edit Story</span>
+                  <div class="flex items-center gap-1.5">
+                    <button onclick="openStoryPreview('${s.id}')" class="px-2.5 py-1.5 text-xs font-semibold bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 rounded-xl transition flex items-center gap-1 shadow-2xs" title="Instant Public Preview">
+                      <span class="material-symbols-outlined text-sm">visibility</span>
+                      <span>Preview</span>
                     </button>
-                    <a href="stories-events.html" target="_blank" class="px-2.5 py-1.5 text-xs text-slate-600 hover:text-slate-900 hover:bg-slate-50 rounded-xl border border-slate-200 transition flex items-center gap-0.5" title="Preview on live site">
+                    <button onclick="openEditStoryModal('${s.id}')" class="px-2.5 py-1.5 text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-xl transition flex items-center gap-1 shadow-2xs">
+                      <span class="material-symbols-outlined text-sm">edit</span>
+                      <span>Edit</span>
+                    </button>
+                    <a href="stories-events.html" target="_blank" class="p-1.5 text-xs text-slate-500 hover:text-slate-800 hover:bg-slate-50 rounded-xl border border-slate-200 transition" title="Preview on live site">
                       <span class="material-symbols-outlined text-sm">open_in_new</span>
                     </a>
                   </div>
-                  <div class="flex items-center gap-1.5">
-                    <button onclick="handleToggleStoryStatus('${s.id}', ${!s.is_published})" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl border transition ${s.is_published ? 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'}">
+                  <div class="flex items-center gap-1">
+                    <button onclick="moveStoryOrder('${s.id}', -1)" class="p-1 hover:bg-slate-100 text-slate-500 hover:text-slate-900 rounded-lg transition" title="Move Up">
+                      <span class="material-symbols-outlined text-sm">arrow_upward</span>
+                    </button>
+                    <button onclick="moveStoryOrder('${s.id}', 1)" class="p-1 hover:bg-slate-100 text-slate-500 hover:text-slate-900 rounded-lg transition" title="Move Down">
+                      <span class="material-symbols-outlined text-sm">arrow_downward</span>
+                    </button>
+                    <button onclick="handleToggleStoryStatus('${s.id}', ${!s.is_published})" class="px-2 py-1 text-xs font-semibold rounded-xl border transition ${s.is_published ? 'bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-200'}">
                       ${s.is_published ? 'Unpublish' : 'Publish'}
                     </button>
-                    <button onclick="handleDeleteStory('${s.id}')" class="p-1.5 text-red-600 hover:bg-red-50 rounded-xl transition" title="Delete story">
+                    <button onclick="handleDeleteStory('${s.id}')" class="p-1 text-red-600 hover:bg-red-50 rounded-xl transition" title="Delete story">
                       <span class="material-symbols-outlined text-base">delete</span>
                     </button>
                   </div>
@@ -2322,7 +4348,7 @@
         await loadStories();
         if (typeof loadOverviewStats === 'function') loadOverviewStats();
       } catch (err) {
-        alert('Failed to publish story: ' + err.message);
+        showToast('Failed to publish story: ' + err.message, 'error');
         btn.disabled = false;
         btn.innerHTML = `<span class="material-symbols-outlined text-sm">publish</span><span>Publish Story</span>`;
       }
@@ -2384,7 +4410,7 @@
         await loadStories();
         if (typeof loadOverviewStats === 'function') loadOverviewStats();
       } catch (err) {
-        alert('Failed to update story: ' + err.message);
+        showToast('Failed to update story: ' + err.message, 'error');
         btn.disabled = false;
         btn.innerHTML = `<span class="material-symbols-outlined text-sm">save</span><span>Save Changes</span>`;
       }
@@ -2406,12 +4432,12 @@
         await loadStories();
         if (typeof loadOverviewStats === 'function') loadOverviewStats();
       } catch (err) {
-        alert('Failed to update story status: ' + err.message);
+        showToast('Failed to update story status: ' + err.message, 'error');
       }
     }
 
     async function handleDeleteStory(id) {
-      if (!confirm('Are you sure you want to permanently delete this field story?')) return;
+      if (!await showConfirm('Are you sure you want to permanently delete this field story? All attached quotes and references will be purged.', 'Delete Field Story', 'Delete Story', true)) return;
       try {
         const token = currentSession?.access_token;
         const res = await fetch('/api/admin/stories', {
@@ -2427,7 +4453,7 @@
         await loadStories();
         if (typeof loadOverviewStats === 'function') loadOverviewStats();
       } catch (err) {
-        alert('Failed to delete story: ' + err.message);
+        showToast('Failed to delete story: ' + err.message, 'error');
       }
     }
 
@@ -2457,7 +4483,7 @@
           preview.classList.remove('hidden');
         }
       } catch (err) {
-        alert('Photo upload failed: ' + err.message + '\nYou can also paste a direct image URL.');
+        showToast('Photo upload failed: ' + err.message, 'error');
       }
     }
 
@@ -2489,7 +4515,7 @@
         if (targetInput) targetInput.value = videoUrl;
         updateStoryVideoPreview(videoUrl, previewContainerId);
       } catch (err) {
-        alert('Video upload note: ' + err.message + '\nYou can also paste a YouTube, Vimeo, or MP4 URL directly.');
+        showToast('Video upload note: ' + err.message, 'info');
         if (previewContainer) previewContainer.classList.add('hidden');
       }
     }
@@ -2550,7 +4576,7 @@
         document.getElementById('uploadedCdnUrl').value = data.secure_url;
       } catch (err) {
         progressEl.classList.add('hidden');
-        alert('Upload failed: ' + err.message);
+        showToast('Upload failed: ' + err.message, 'error');
       }
     }
 
@@ -2558,7 +4584,7 @@
       const copyText = document.getElementById('uploadedCdnUrl');
       copyText.select();
       navigator.clipboard.writeText(copyText.value);
-      alert('Cloudinary CDN URL copied to clipboard!');
+      showToast('Cloudinary CDN URL copied to clipboard!', 'success');
     }
 
     // ==========================================
@@ -2861,7 +4887,7 @@
         if (!data.success) throw new Error(data.error || 'Failed to create administrator.');
 
         closeModal();
-        alert(`Administrator ${email} provisioned successfully in Supabase!`);
+        showToast(`Administrator ${email} provisioned successfully in Supabase!`, 'success');
         await loadSecurityData();
 
       } catch (err) {
@@ -2941,7 +4967,7 @@
         if (!data.success) throw new Error(data.error || 'Failed to update password.');
 
         closeModal();
-        alert('Password updated successfully in Supabase Authentication!');
+        showToast('Password updated successfully in Supabase Authentication!', 'success');
         await loadSecurityData();
 
       } catch (err) {
@@ -2954,7 +4980,7 @@
 
     // Toggle Active/Suspended status of an administrator
     async function handleToggleUserStatus(userId, isActive) {
-      if (!confirm(`Are you sure you want to ${isActive ? 'reactivate' : 'suspend'} this administrator account?`)) return;
+      if (!await showConfirm(`Are you sure you want to ${isActive ? 'reactivate' : 'suspend'} this administrator account?`, 'Change Administrator Status', `${isActive ? 'Reactivate' : 'Suspend'} Account`, !isActive)) return;
 
       try {
         const token = currentSession?.access_token;
@@ -2976,7 +5002,7 @@
 
         await loadSecurityData();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
     }
 
@@ -3002,7 +5028,7 @@
 
         await loadSecurityData();
       } catch (err) {
-        alert(err.message);
+        showToast(err.message, 'error');
       }
     }
 
@@ -3085,7 +5111,7 @@
         if (!data.success) throw new Error(data.error || 'Failed to promote volunteer.');
 
         closeModal();
-        alert(data.message || 'Volunteer promoted to staff successfully!');
+        showToast(data.message || 'Volunteer promoted to staff successfully!', 'success');
         loadVolunteers();
         if (currentProfile?.role === 'super_admin') loadSecurityData();
 
@@ -3106,6 +5132,8 @@
     if (window.location.protocol === 'file:') {
       document.getElementById('fileProtocolWarning')?.classList.remove('hidden');
     }
+    initTheme();
+    initSidebarState();
     initAuth();
 
     // ==========================================
@@ -3224,7 +5252,7 @@
     function openPillarModal(slug) {
       const p = loadedPillars.find(item => item.slug === slug);
       if (!p) {
-        alert('Pillar not found for editing.');
+        showToast('Pillar not found for editing.', 'error');
         return;
       }
 
@@ -3416,7 +5444,7 @@
         closeModal();
         await loadOurWork();
       } catch (err) {
-        alert('Failed to save pillar: ' + err.message);
+        showToast('Failed to save pillar: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<span class="material-symbols-outlined text-sm">save</span><span>Save Strategic Pillar</span>';
@@ -3438,7 +5466,7 @@
         if (!data.success) throw new Error(data.error || 'Failed to update pillar status.');
         await loadOurWork();
       } catch (err) {
-        alert('Status update error: ' + err.message);
+        showToast('Status update error: ' + err.message, 'error');
       }
     }
 
@@ -3571,9 +5599,9 @@
 
         loadedFramework = frameworkPayload;
         closeModal();
-        alert('Public framework & KPIs updated successfully!');
+        showToast('Public framework & KPIs updated successfully!', 'success');
       } catch (err) {
-        alert('Update error: ' + err.message);
+        showToast('Update error: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<span class="material-symbols-outlined text-sm">save</span><span>Update Framework &amp; KPIs</span>';
@@ -3665,9 +5693,9 @@
 
         loadedFramework = frameworkPayload;
         closeModal();
-        alert('Lifecycle methodology steps updated successfully!');
+        showToast('Lifecycle methodology steps updated successfully!', 'success');
       } catch (err) {
-        alert('Lifecycle update error: ' + err.message);
+        showToast('Lifecycle update error: ' + err.message, 'error');
       } finally {
         btn.disabled = false;
         btn.innerHTML = '<span class="material-symbols-outlined text-sm">save</span><span>Update Lifecycle Protocol</span>';

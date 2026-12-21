@@ -16,9 +16,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://unpkg.com/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js/animations/scale.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="https://unpkg.com/tippy.js@6.3.7/animations/scale.css" crossorigin="anonymous">
   <link rel="preload" as="image" href="hero-bg.webp">
-  <link rel="stylesheet" href="styles.css?v=24">
+  <link rel="stylesheet" href="styles.css?v=25">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -120,29 +120,29 @@
 
 <!-- MAIN NAVIGATION BAR (Level 2: Full-Width Editorial Luxury) -->
 <header id="siteHeader" class="sticky top-0 z-50 bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#E5E7EB] transition-all duration-200">
-  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-5 xl:px-8">
     <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
       
       <!-- Foundation Logo & Name (Left) -->
-      <a href="index.html" class="flex items-center gap-2 sm:gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] rounded-2xl min-w-0 flex-1 mr-1 sm:mr-2" aria-label="Trinetra Gargi Foundation Home">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] rounded-2xl min-w-0 flex-1 lg:flex-none lg:shrink-0 mr-1 sm:mr-2" aria-label="Trinetra Gargi Foundation Home">
         <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 flex items-center justify-center p-1 sm:p-1.5 group-hover:border-[#9A3412]/50 group-hover:scale-105 transition-all shadow-xs shrink-0">
           <img src="logo-symbol.webp" alt="Trinetra Gargi Foundation Logo" class="w-full h-full object-contain" width="40" height="40">
         </div>
         <div class="flex flex-col min-w-0">
           <div class="flex items-center gap-1 sm:gap-1.5 leading-none">
-            <span class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight sm:tracking-wider text-[#111827] group-hover:text-[#9A3412] transition-colors font-sans truncate">TRINETRA GARGI</span>
+            <span class="text-sm sm:text-base xl:text-lg font-extrabold tracking-tight sm:tracking-wider text-[#111827] group-hover:text-[#9A3412] transition-colors font-sans truncate sm:overflow-visible sm:whitespace-nowrap">TRINETRA GARGI</span>
             <span class="text-[8px] sm:text-[9px] uppercase font-extrabold tracking-wider text-[#9A3412] bg-amber-500/10 px-1 sm:px-1.5 py-0.5 rounded border border-amber-500/25 shrink-0">Sec 8</span>
           </div>
           <span class="text-[9px] sm:text-[11px] text-[#526070] tracking-wide mt-0.5 sm:mt-1 font-semibold flex items-center gap-1 truncate">
             <span>FOUNDATION</span>
-            <span class="text-amber-500" aria-hidden="true">·</span>
+            <span class="text-amber-500 hidden sm:inline" aria-hidden="true">·</span>
             <span class="hidden sm:inline font-medium text-slate-500">Cherishing Every Life</span>
           </span>
         </div>
       </a>
 
       <!-- Primary Desktop Navigation (Center: Editorial Layout with Curated Mega-Menu) -->
-      <nav class="hidden lg:flex items-center gap-1.5 xl:gap-3 text-[14.5px] font-medium text-[#334155]" aria-label="Main Navigation">
+      <nav class="hidden lg:flex items-center gap-0.5 xl:gap-2 text-[14px] font-medium text-[#334155]" aria-label="Main Navigation">
         <a href="about.html" class="nav-link-editorial " >About</a>
 
         <!-- "Our Work" with Curated 2-Column Mega-Menu -->
@@ -273,16 +273,16 @@
           </div>
         </div>
 
-        <a href="government-schemes.html" class="nav-link-editorial " >Government Schemes</a>
+        <a href="government-schemes.html" class="nav-link-editorial " ><span class="xl:hidden">Schemes</span><span class="hidden xl:inline">Government Schemes</span></a>
         <a href="stories-events.html" class="nav-link-editorial " >Stories</a>
         <a href="volunteer-partner.html" class="nav-link-editorial " >Volunteer</a>
       </nav>
 
       <!-- Primary Actions (Right): High-Contrast Minimalist Pair -->
-      <div class="hidden lg:flex items-center gap-3 shrink-0">
+      <div class="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
         <!-- Report Crisis: High-Contrast Outline/Ghost with active pulsing beacon -->
         <a href="help-report.html" 
-           class="btn-emergency btn-emergency-ghost inline-flex items-center justify-center gap-2 h-11 min-h-[44px] px-4 rounded-xl text-sm font-bold border-2 border-[#B91C1C] text-[#B91C1C] bg-red-50/40 hover:bg-[#B91C1C] hover:text-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2 shrink-0 group " 
+           class="btn-emergency btn-emergency-ghost inline-flex items-center justify-center gap-2 h-11 min-h-[44px] px-2.5 xl:px-4 rounded-xl text-xs xl:text-sm font-bold border-2 border-[#B91C1C] text-[#B91C1C] bg-red-50/40 hover:bg-[#B91C1C] hover:text-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2 shrink-0 group " 
            data-tippy-content="Submit confidential emergency distress report">
           <!-- Active Pulsing Beacon -->
           <span class="relative flex h-2 w-2" aria-hidden="true">
@@ -295,7 +295,7 @@
 
         <!-- Donate: Solid Rich Terracotta Button -->
         <a href="donate.html" 
-           class="btn-donate inline-flex items-center justify-center gap-2 h-11 min-h-[44px] px-5 rounded-xl text-sm font-bold bg-[#9A3412] hover:bg-[#7C2D12] text-white shadow-sm hover:shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] focus-visible:ring-offset-2 shrink-0 cursor-pointer " 
+           class="btn-donate inline-flex items-center justify-center gap-2 h-11 min-h-[44px] px-3 xl:px-5 rounded-xl text-xs xl:text-sm font-bold bg-[#9A3412] hover:bg-[#7C2D12] text-white shadow-sm hover:shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] focus-visible:ring-offset-2 shrink-0 cursor-pointer " 
            data-tippy-content="Direct community welfare contribution supporting grassroots action">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volunteer_activism</span>
           <span>Donate</span>
@@ -432,7 +432,7 @@
 
     <!-- Separated Primary Actions (Report Crisis & Donate) -->
     <div class="pt-3 border-t border-slate-200 space-y-2.5">
-      <a href="help-report.html" class="btn-emergency-ghost w-full flex items-center justify-center gap-2 h-11 min-h-[44px] px-4 rounded-xl text-sm font-bold border-2 border-[#B91C1C] text-[#B91C1C] bg-red-50/40 hover:bg-[#B91C1C] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] group">
+      <a href="help-report.html" class="btn-emergency-ghost w-full flex items-center justify-center gap-2 h-11 min-h-[44px] px-2.5 xl:px-4 rounded-xl text-xs xl:text-sm font-bold border-2 border-[#B91C1C] text-[#B91C1C] bg-red-50/40 hover:bg-[#B91C1C] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] group">
         <span class="relative flex h-2 w-2" aria-hidden="true">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2 w-2 bg-[#B91C1C] group-hover:bg-white transition-colors"></span>
@@ -519,7 +519,6 @@
       <!-- Left Column: Luminous Narrative Panel with Decisive Action -->
       <div class="lg:col-span-7 flex flex-col justify-center">
         <div class="cherish-hero-narrative-panel rounded-3xl p-4 sm:p-7 lg:p-8 text-left">
-          <!-- [Small trust label] -->
           <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/90 border border-amber-300/80 text-[#9A3412] text-xs font-bold tracking-wide uppercase mb-4 shadow-xs">
             <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" aria-hidden="true"></span>
             <span>Registered Section 8 nonprofit · Rajasthan and North India</span>
@@ -570,7 +569,6 @@
             </div>
           </div>
 
-          <!-- [Trust strip]: Section 8 registered · Safeguarding-led · Section 80G tax-exempt -->
           <div class="pt-4 border-t border-amber-300/60 flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-[#526070] font-medium">
             <span class="inline-flex items-center gap-1.5 text-stone-800">
               <span class="material-symbols-outlined text-sm text-emerald-700" aria-hidden="true">verified</span>
@@ -581,7 +579,7 @@
               <span class="material-symbols-outlined text-sm text-[#172554]" aria-hidden="true">shield</span>
               <span>Safeguarding-led</span>
             </span>
-            <span class="text-stone-300 hidden sm:inline" aria-hidden="true">•</span>
+            <span class="text-stone-300 hidden xl:inline" aria-hidden="true">•</span>
             <span class="inline-flex items-center gap-1.5 text-stone-800">
               <span class="material-symbols-outlined text-sm text-amber-800" aria-hidden="true">receipt_long</span>
               <span>Section 80G tax-exempt</span>
@@ -719,7 +717,7 @@
         </div>
 
         <!-- Right: 1-Tap National Emergency Hotlines (Single Source of Truth) -->
-        <div class="lg:col-span-5 bg-white border border-slate-200/80/90 rounded-2xl p-5 sm:p-6 shadow-xs">
+        <div class="lg:col-span-5 bg-white border border-slate-200/80 rounded-2xl p-5 sm:p-6 shadow-xs">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80">
             <div class="flex items-center gap-2">
               <span class="material-symbols-outlined text-[#B91C1C] text-lg">crisis_alert</span>
@@ -1040,7 +1038,7 @@
           <p class="text-xs text-[#526070] leading-relaxed mb-4">
             National flagship preventing gender-biased sex elimination and ensuring secondary schooling retention for girl children across priority districts.
           </p>
-          <div class="p-3 rounded-lg bg-white border border-slate-200/80/70 mb-4">
+          <div class="p-3 rounded-lg bg-white border border-slate-200/80 mb-4">
             <div class="text-[11px] font-bold text-[#526070] uppercase tracking-wider mb-1">Key Entitlement</div>
             <div class="text-xs font-semibold text-neutral-900 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-emerald-700 text-sm">verified</span>
@@ -1079,7 +1077,7 @@
           <p class="text-xs text-[#526070] leading-relaxed mb-4">
             Industry-relevant certified skill courses, government training stipends, and placement support for youth and early school leavers.
           </p>
-          <div class="p-3 rounded-lg bg-white border border-slate-200/80/70 mb-4">
+          <div class="p-3 rounded-lg bg-white border border-slate-200/80 mb-4">
             <div class="text-[11px] font-bold text-[#526070] uppercase tracking-wider mb-1">Key Entitlement</div>
             <div class="text-xs font-semibold text-neutral-900 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-emerald-700 text-sm">verified</span>
@@ -1118,7 +1116,7 @@
           <p class="text-xs text-[#526070] leading-relaxed mb-4">
             Government-backed sovereign savings framework designed exclusively to secure girl child higher education and adult autonomy.
           </p>
-          <div class="p-3 rounded-lg bg-white border border-slate-200/80/70 mb-4">
+          <div class="p-3 rounded-lg bg-white border border-slate-200/80 mb-4">
             <div class="text-[11px] font-bold text-[#526070] uppercase tracking-wider mb-1">Key Entitlement</div>
             <div class="text-xs font-semibold text-neutral-900 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-emerald-700 text-sm">verified</span>
@@ -1157,7 +1155,7 @@
           <p class="text-xs text-[#526070] leading-relaxed mb-4">
             Mandatory 25% quota reservation in private unaided schools for children from Economically Weaker Sections with zero tuition fees.
           </p>
-          <div class="p-3 rounded-lg bg-white border border-slate-200/80/70 mb-4">
+          <div class="p-3 rounded-lg bg-white border border-slate-200/80 mb-4">
             <div class="text-[11px] font-bold text-[#526070] uppercase tracking-wider mb-1">Key Entitlement</div>
             <div class="text-xs font-semibold text-neutral-900 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-emerald-700 text-sm">verified</span>
@@ -1196,7 +1194,7 @@
           <p class="text-xs text-[#526070] leading-relaxed mb-4">
             Holistic government mission reducing childhood stunting, wasting, and maternal anaemia across underserved mother-child slum clusters.
           </p>
-          <div class="p-3 rounded-lg bg-white border border-slate-200/80/70 mb-4">
+          <div class="p-3 rounded-lg bg-white border border-slate-200/80 mb-4">
             <div class="text-[11px] font-bold text-[#526070] uppercase tracking-wider mb-1">Key Entitlement</div>
             <div class="text-xs font-semibold text-neutral-900 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-emerald-700 text-sm">verified</span>
@@ -1235,7 +1233,7 @@
           <p class="text-xs text-[#526070] leading-relaxed mb-4">
             Direct benefit cash transfer compensating maternal wage loss and ensuring institutional hospital child delivery and vaccination.
           </p>
-          <div class="p-3 rounded-lg bg-white border border-slate-200/80/70 mb-4">
+          <div class="p-3 rounded-lg bg-white border border-slate-200/80 mb-4">
             <div class="text-[11px] font-bold text-[#526070] uppercase tracking-wider mb-1">Key Entitlement</div>
             <div class="text-xs font-semibold text-neutral-900 flex items-center gap-1.5">
               <span class="material-symbols-outlined text-emerald-700 text-sm">verified</span>
@@ -1273,7 +1271,7 @@
           <p class="text-xs text-[#526070]">Visit any of our <span class="stat-counter font-semibold text-neutral-900" data-stat-target="85" data-stat-suffix="+">85+</span> grassroots community guidance booths across Rajasthan for free paralegal assistance.</p>
         </div>
       </div>
-      <a class="inline-flex items-center gap-1 bg-[#172554] hover:bg-neutral-800 text-white font-bold px-4 py-2.5 rounded-lg text-xs whitespace-nowrap transition-colors" href="#help-portal">
+      <a class="inline-flex items-center gap-1 bg-[#172554] hover:bg-neutral-800 text-white font-bold px-4 py-2.5 rounded-lg text-xs whitespace-nowrap transition-colors" href="contact-faq.html">
         <span>Find Nearest Guidance Booth →</span>
       </a>
     </div>
@@ -1287,9 +1285,9 @@
       <!-- Left: Strategic Pitch & Fiduciary Ledger -->
       <div class="lg:col-span-6 space-y-6">
         <div>
-          <div class="editorial-kicker mb-2">Fiduciary Rigour &amp; Statutory Governance</div>
+          <div class="editorial-kicker mb-2">Transparency &amp; Statutory Governance</div>
           <h2 class="text-3xl sm:text-4xl font-serif font-bold text-neutral-900 mb-3 leading-tight">
-            Direct Grassroots Giving with Radical Accountability
+            Direct Grassroots Giving with Full Accountability
           </h2>
           <p class="text-sm sm:text-base text-[#526070] leading-relaxed">
             Public donations are deployed strictly into verified learning kits, bridge schooling, and urgent child rescue nutrition. We guarantee zero administrative leakage on citizen contributions.
@@ -1317,7 +1315,7 @@
           </div>
         </div>
 
-        <!-- On-Page Radical Fiduciary Transparency Ledger -->
+        <!-- Public Fund Allocation Ledger -->
         <div class="editorial-card rounded-xl bg-white border border-slate-200/80 p-5 shadow-xs">
           <div class="flex items-center justify-between pb-3 mb-3 border-b border-slate-200/80">
             <div class="font-serif font-bold text-neutral-900 text-xs sm:text-sm flex items-center gap-2">
@@ -1327,15 +1325,15 @@
             <span class="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">Zero Leakage</span>
           </div>
           <div class="grid grid-cols-3 gap-3">
-            <div class="bg-white p-3 rounded-lg border border-slate-200/80/80 text-center">
+            <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center">
               <div class="text-[#9A3412] font-serif font-bold text-base sm:text-lg leading-none">₹850</div>
               <div class="text-[10px] text-[#526070] font-medium mt-1">Direct Learning &amp; Relief</div>
             </div>
-            <div class="bg-white p-3 rounded-lg border border-slate-200/80/80 text-center">
+            <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center">
               <div class="text-neutral-900 font-serif font-bold text-base sm:text-lg leading-none">₹100</div>
               <div class="text-[10px] text-[#526070] font-medium mt-1">Field Social Casework</div>
             </div>
-            <div class="bg-white p-3 rounded-lg border border-slate-200/80/80 text-center">
+            <div class="bg-white p-3 rounded-lg border border-slate-200/80 text-center">
               <div class="text-stone-700 font-serif font-bold text-base sm:text-lg leading-none">₹50</div>
               <div class="text-[10px] text-[#526070] font-medium mt-1">Public Audit &amp; ROC</div>
             </div>
@@ -1358,7 +1356,7 @@
         </div>
       </div>
 
-      <!-- Right: Modern Frictionless Citizen Giving Station -->
+      <!-- Right: Citizen Giving Panel -->
       <div class="lg:col-span-6 editorial-card bg-white border border-slate-200/80 rounded-2xl p-6 sm:p-8 shadow-sm">
         <!-- Frequency Selector -->
         <div class="flex rounded-xl bg-slate-50 p-1 mb-5 border border-slate-200/80 text-xs font-semibold">
@@ -1454,7 +1452,7 @@
             </span>
             <span class="text-stone-400 group-open:rotate-180 transition-transform material-symbols-outlined text-base">expand_more</span>
           </summary>
-          <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/80/80 text-xs space-y-2 font-mono">
+          <div class="mt-3 p-3 rounded-xl bg-white border border-slate-200/80 text-xs space-y-2 font-mono">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[#526070] font-sans">Account Name:</span>
               <span class="font-bold text-neutral-900 truncate">Trinetra Gargi Foundation</span>
@@ -1742,7 +1740,7 @@
             </li>
           </ul>
         </div>
-        <a href="volunteer-partner.html#corporate-csr" class="w-full inline-flex items-center justify-center gap-1.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white py-3 rounded-lg text-xs font-bold transition-colors">
+        <a href="volunteer-partner.html#track-institutional" class="w-full inline-flex items-center justify-center gap-1.5 bg-[#9A3412] hover:bg-[#7C2D12] text-white py-3 rounded-lg text-xs font-bold transition-colors">
           <span>Request Corporate CSR Proposal Deck →</span>
         </a>
       </div>
@@ -1909,6 +1907,6 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/tippy.js@6" crossorigin="anonymous"></script>
-<script src="main.js?v=25"></script>
+<script src="main.js?v=26"></script>
 </body>
 </html>

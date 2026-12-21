@@ -16,8 +16,8 @@
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,600;1,700;1,800;1,900&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="https://unpkg.com/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js/animations/scale.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="stylesheet" href="https://unpkg.com/tippy.js@6.3.7/animations/scale.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="styles.css?v=25">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -119,29 +119,29 @@
 
 <!-- MAIN NAVIGATION BAR (Level 2: Full-Width Editorial Luxury) -->
 <header id="siteHeader" class="sticky top-0 z-50 bg-[#FFFDF8]/95 backdrop-blur-md border-b border-[#E5E7EB] transition-all duration-200">
-  <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 xl:px-10">
+  <div class="max-w-7xl mx-auto px-3 sm:px-5 lg:px-5 xl:px-8">
     <div class="flex items-center justify-between h-16 sm:h-20 gap-2 sm:gap-4">
       
       <!-- Foundation Logo & Name (Left) -->
-      <a href="index.html" class="flex items-center gap-2 sm:gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] rounded-2xl min-w-0 flex-1 mr-1 sm:mr-2" aria-label="Trinetra Gargi Foundation Home">
+      <a href="index.html" class="flex items-center gap-2 sm:gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] rounded-2xl min-w-0 flex-1 lg:flex-none lg:shrink-0 mr-1 sm:mr-2" aria-label="Trinetra Gargi Foundation Home">
         <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-white border border-slate-200/90 flex items-center justify-center p-1 sm:p-1.5 group-hover:border-[#9A3412]/50 group-hover:scale-105 transition-all shadow-xs shrink-0">
           <img src="logo-symbol.webp" alt="Trinetra Gargi Foundation Logo" class="w-full h-full object-contain" width="40" height="40">
         </div>
         <div class="flex flex-col min-w-0">
           <div class="flex items-center gap-1 sm:gap-1.5 leading-none">
-            <span class="text-sm sm:text-base lg:text-lg font-extrabold tracking-tight sm:tracking-wider text-[#111827] group-hover:text-[#9A3412] transition-colors font-sans truncate">TRINETRA GARGI</span>
+            <span class="text-sm sm:text-base xl:text-lg font-extrabold tracking-tight sm:tracking-wider text-[#111827] group-hover:text-[#9A3412] transition-colors font-sans truncate sm:overflow-visible sm:whitespace-nowrap">TRINETRA GARGI</span>
             <span class="text-[8px] sm:text-[9px] uppercase font-extrabold tracking-wider text-[#9A3412] bg-amber-500/10 px-1 sm:px-1.5 py-0.5 rounded border border-amber-500/25 shrink-0">Sec 8</span>
           </div>
           <span class="text-[9px] sm:text-[11px] text-[#526070] tracking-wide mt-0.5 sm:mt-1 font-semibold flex items-center gap-1 truncate">
             <span>FOUNDATION</span>
-            <span class="text-amber-500" aria-hidden="true">·</span>
+            <span class="text-amber-500 hidden sm:inline" aria-hidden="true">·</span>
             <span class="hidden sm:inline font-medium text-slate-500">Cherishing Every Life</span>
           </span>
         </div>
       </a>
 
       <!-- Primary Desktop Navigation (Center: Editorial Layout with Curated Mega-Menu) -->
-      <nav class="hidden lg:flex items-center gap-1.5 xl:gap-3 text-[14.5px] font-medium text-[#334155]" aria-label="Main Navigation">
+      <nav class="hidden lg:flex items-center gap-0.5 xl:gap-2 text-[14px] font-medium text-[#334155]" aria-label="Main Navigation">
         <a href="about.html" class="nav-link-editorial " >About</a>
 
         <!-- "Our Work" with Curated 2-Column Mega-Menu -->
@@ -272,16 +272,16 @@
           </div>
         </div>
 
-        <a href="government-schemes.html" class="nav-link-editorial " >Government Schemes</a>
+        <a href="government-schemes.html" class="nav-link-editorial " ><span class="xl:hidden">Schemes</span><span class="hidden xl:inline">Government Schemes</span></a>
         <a href="stories-events.html" class="nav-link-editorial " >Stories</a>
         <a href="volunteer-partner.html" class="nav-link-editorial " >Volunteer</a>
       </nav>
 
       <!-- Primary Actions (Right): High-Contrast Minimalist Pair -->
-      <div class="hidden lg:flex items-center gap-3 shrink-0">
+      <div class="hidden lg:flex items-center gap-2 xl:gap-3 shrink-0">
         <!-- Report Crisis: High-Contrast Outline/Ghost with active pulsing beacon -->
         <a href="help-report.html" 
-           class="btn-emergency btn-emergency-ghost inline-flex items-center justify-center gap-2 h-11 min-h-[44px] px-4 rounded-xl text-sm font-bold border-2 border-[#B91C1C] text-[#B91C1C] bg-red-50/40 hover:bg-[#B91C1C] hover:text-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2 shrink-0 group " 
+           class="btn-emergency btn-emergency-ghost inline-flex items-center justify-center gap-2 h-11 min-h-[44px] px-2.5 xl:px-4 rounded-xl text-xs xl:text-sm font-bold border-2 border-[#B91C1C] text-[#B91C1C] bg-red-50/40 hover:bg-[#B91C1C] hover:text-white transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] focus-visible:ring-offset-2 shrink-0 group " 
            data-tippy-content="Submit confidential emergency distress report">
           <!-- Active Pulsing Beacon -->
           <span class="relative flex h-2 w-2" aria-hidden="true">
@@ -294,7 +294,7 @@
 
         <!-- Donate: Solid Rich Terracotta Button -->
         <a href="donate.html" 
-           class="btn-donate inline-flex items-center justify-center gap-2 h-11 min-h-[44px] px-5 rounded-xl text-sm font-bold bg-[#9A3412] hover:bg-[#7C2D12] text-white shadow-sm hover:shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] focus-visible:ring-offset-2 shrink-0 cursor-pointer " 
+           class="btn-donate inline-flex items-center justify-center gap-2 h-11 min-h-[44px] px-3 xl:px-5 rounded-xl text-xs xl:text-sm font-bold bg-[#9A3412] hover:bg-[#7C2D12] text-white shadow-sm hover:shadow-md transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9A3412] focus-visible:ring-offset-2 shrink-0 cursor-pointer " 
            data-tippy-content="Direct community welfare contribution supporting grassroots action">
           <span class="material-symbols-outlined text-[18px]" aria-hidden="true">volunteer_activism</span>
           <span>Donate</span>
@@ -431,7 +431,7 @@
 
     <!-- Separated Primary Actions (Report Crisis & Donate) -->
     <div class="pt-3 border-t border-slate-200 space-y-2.5">
-      <a href="help-report.html" class="btn-emergency-ghost w-full flex items-center justify-center gap-2 h-11 min-h-[44px] px-4 rounded-xl text-sm font-bold border-2 border-[#B91C1C] text-[#B91C1C] bg-red-50/40 hover:bg-[#B91C1C] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] group">
+      <a href="help-report.html" class="btn-emergency-ghost w-full flex items-center justify-center gap-2 h-11 min-h-[44px] px-2.5 xl:px-4 rounded-xl text-xs xl:text-sm font-bold border-2 border-[#B91C1C] text-[#B91C1C] bg-red-50/40 hover:bg-[#B91C1C] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#B91C1C] group">
         <span class="relative flex h-2 w-2" aria-hidden="true">
           <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
           <span class="relative inline-flex rounded-full h-2 w-2 bg-[#B91C1C] group-hover:bg-white transition-colors"></span>
@@ -817,6 +817,6 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/tippy.js@6" crossorigin="anonymous"></script>
-<script src="main.js?v=25"></script>
+<script src="main.js?v=26"></script>
 </body>
 </html>

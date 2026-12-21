@@ -927,10 +927,6 @@ function showDonationAcknowledgmentModal(data) {
   modal.addEventListener('keydown', (e) => handleFocusTrap(modal, e));
   const closeBtn = modal.querySelector('button');
   if (closeBtn) closeBtn.focus();
-
-  if (!prefersReducedMotion()) {
-    triggerCelebrationConfetti();
-  }
 }
 
 // --- Confidential Case Intake Handler (Help & Report SOS) ---
@@ -1201,10 +1197,6 @@ function showFormAcknowledgmentModal(config) {
   modal.addEventListener('keydown', (e) => handleFocusTrap(modal, e));
   const closeBtn = modal.querySelector('button');
   if (closeBtn) closeBtn.focus();
-
-  if (!prefersReducedMotion()) {
-    triggerCelebrationConfetti();
-  }
 }
 
 // Anonymous Toggle Handler for Help & Report
@@ -1766,10 +1758,10 @@ function initAOSAnimations() {
   if (typeof AOS !== 'undefined') {
     try {
       AOS.init({
-        duration: 650,
+        duration: 400,
         easing: 'ease-out-cubic',
         once: true,
-        offset: 40
+        offset: 10
       });
     } catch (e) {}
   }
@@ -1805,7 +1797,7 @@ function initCountUpMetrics() {
           if (typeof countUp !== 'undefined' && countUp.CountUp) {
             const anim = new countUp.CountUp(el, targetValue, {
               startVal: 0,
-              duration: 2.0,
+              duration: 0.8,
               decimalPlaces: decimals,
               prefix: prefix,
               suffix: suffix,

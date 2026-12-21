@@ -17,7 +17,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200">
   <link rel="stylesheet" href="https://unpkg.com/aos@2.3.4/dist/aos.css" crossorigin="anonymous">
   <link rel="stylesheet" href="https://unpkg.com/tippy.js@6.3.7/dist/tippy-bundle.umd.min.js/animations/scale.css" crossorigin="anonymous">
-  <link rel="stylesheet" href="styles.css?v=23">
+  <link rel="preload" as="image" href="hero-bg.webp">
+  <link rel="stylesheet" href="styles.css?v=24">
   <link rel="icon" type="image/png" href="favicon.png">
   <link rel="apple-touch-icon" href="favicon-192.png">
   <script src="https://cdn.tailwindcss.com"></script>
@@ -488,137 +489,146 @@
 
 
 <main id="main-content" class="flex-grow pb-12 xl:pb-16">
-<!-- HERO SECTION (Clean Radiant Social Trust Editorial) -->
-<section id="hero" class="relative overflow-hidden py-12 sm:py-16 lg:py-20 bg-[#FFF9F1] border-b border-amber-200/60" data-aos="fade-up">
-  <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+<!-- HERO SECTION (Full-Bleed Golden-Hour Village Video Backdrop · Warm Editorial Trust) -->
+<section id="hero" class="relative overflow-hidden py-6 sm:py-12 lg:py-16 lg:min-h-[600px] xl:min-h-[640px] flex items-center bg-[#FFF9F1] border-b border-amber-200/60">
+  <!-- Full-Bleed Continuous Looping Video Background (cropped & framed so bottom-right corner mark stays off-screen; static poster fallback for reduced motion) -->
+  <div class="cherish-hero-bg-layer" aria-hidden="true">
+    <video id="heroBgVideo"
+           class="cherish-hero-video"
+           autoplay
+           loop
+           muted
+           playsinline
+           preload="auto"
+           poster="hero-bg.webp"
+           tabindex="-1">
+      <source src="hero-bg.mp4" type="video/mp4" />
+    </video>
+    <img src="hero-bg.webp"
+         alt=""
+         class="cherish-hero-reduced-motion-img"
+         width="1024"
+         height="576"
+         fetchpriority="high" />
+    <div class="cherish-hero-bg-overlay"></div>
+  </div>
+
+  <div class="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
       
-      <!-- Left Column: Inspiring Narrative & Decisive Action -->
-      <div class="lg:col-span-7 text-left">
-        <!-- [Small trust label] -->
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/80 border border-amber-300/70 text-[#9A3412] text-xs font-bold tracking-wide uppercase mb-4 shadow-xs">
-          <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" aria-hidden="true"></span>
-          <span>Registered Section 8 nonprofit · Rajasthan and North India</span>
-        </div>
-
-        <!-- Headline: Editorial Serif Display -->
-        <h1 class="text-3xl sm:text-4xl lg:text-[3.25rem] font-serif font-bold text-neutral-900 mb-4 leading-[1.14] tracking-tight">
-          Restoring Dignity <br class="hidden sm:inline" />
-          <span class="italic font-normal text-[#9A3412]">Across Every Community</span>
-        </h1>
-
-        <!-- Subheading -->
-        <p class="text-base sm:text-lg text-[#526070] leading-relaxed mb-6 font-normal max-w-xl">
-          Education, protection, livelihoods, health, and digital access through responsible grassroots action.
-        </p>
-
-        <!-- Primary Action Duo: [Report a Concern] [Support the Foundation] -->
-        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-5">
-          <a href="help-report.html" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-bold bg-[#B91C1C] hover:bg-[#991B1B] text-white shadow-md hover:shadow-lg transition-all active:scale-95 duration-150 text-center">
-            <span class="material-symbols-outlined text-base" aria-hidden="true">emergency</span>
-            <span>Report a Concern</span>
-          </a>
-          <button type="button" onclick="openDonateModal(1200)" class="btn-cherish inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all active:scale-95 duration-150 cursor-pointer text-center">
-            <span class="material-symbols-outlined text-base" aria-hidden="true">volunteer_activism</span>
-            <span>Support the Foundation</span>
-          </button>
-        </div>
-
-        <!-- Fast Intent Triage Pills: [I need help] [I want to donate] [I want to volunteer] -->
-        <div class="mb-7 p-3 sm:p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">
-          <div class="text-[11px] font-bold text-[#526070] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-            <span class="material-symbols-outlined text-xs text-amber-700" aria-hidden="true">bolt</span>
-            <span>Quick Action:</span>
+      <!-- Left Column: Luminous Narrative Panel with Decisive Action -->
+      <div class="lg:col-span-7 flex flex-col justify-center">
+        <div class="cherish-hero-narrative-panel rounded-3xl p-4 sm:p-7 lg:p-8 text-left">
+          <!-- [Small trust label] -->
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/90 border border-amber-300/80 text-[#9A3412] text-xs font-bold tracking-wide uppercase mb-4 shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-pulse shrink-0" aria-hidden="true"></span>
+            <span>Registered Section 8 nonprofit · Rajasthan and North India</span>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <a href="help-report.html" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white hover:bg-red-50 text-[#B91C1C] border border-red-200 text-xs font-bold shadow-2xs hover:shadow-xs transition-all min-h-[44px]">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">crisis_alert</span>
-              <span>I need help</span>
+
+          <!-- Headline: Editorial Serif Display -->
+          <h1 class="text-3xl sm:text-4xl lg:text-[3.15rem] font-serif font-bold text-neutral-900 mb-3.5 leading-[1.14] tracking-tight">
+            Restoring Dignity <br class="hidden sm:inline" />
+            <span class="italic font-normal text-[#9A3412]">Across Every Community</span>
+          </h1>
+
+          <!-- Subheading -->
+          <p class="text-base sm:text-lg text-[#526070] leading-relaxed mb-6 font-normal max-w-xl">
+            Education, protection, livelihoods, health, and digital access through responsible grassroots action.
+          </p>
+
+          <!-- Primary Action Duo: [Report a Concern] [Support the Foundation] -->
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3.5 mb-5">
+            <a href="help-report.html" class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-bold bg-[#B91C1C] hover:bg-[#991B1B] text-white shadow-md hover:shadow-lg transition-all active:scale-95 duration-150 text-center min-h-[44px]">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">emergency</span>
+              <span>Report a Concern</span>
             </a>
-            <button type="button" onclick="openDonateModal(1200)" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white hover:bg-amber-50 text-[#9A3412] border border-amber-200 text-xs font-bold shadow-2xs hover:shadow-xs transition-all cursor-pointer min-h-[44px]">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">volunteer_activism</span>
-              <span>I want to donate</span>
+            <button type="button" onclick="openDonateModal(1200)" class="btn-cherish inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl text-sm font-bold shadow-md hover:shadow-lg transition-all active:scale-95 duration-150 cursor-pointer text-center min-h-[44px]">
+              <span class="material-symbols-outlined text-base" aria-hidden="true">volunteer_activism</span>
+              <span>Support the Foundation</span>
             </button>
-            <a href="volunteer-partner.html" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white hover:bg-indigo-50 text-[#172554] border border-indigo-200 text-xs font-bold shadow-2xs hover:shadow-xs transition-all min-h-[44px]">
-              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">groups</span>
-              <span>I want to volunteer</span>
-            </a>
           </div>
-        </div>
 
-        <!-- [Trust strip]: Section 8 registered · Safeguarding-led · Tax verification pending -->
-        <div class="pt-5 border-t border-amber-300/60 flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-[#526070] font-medium">
-          <span class="inline-flex items-center gap-1.5 text-stone-800">
-            <span class="material-symbols-outlined text-sm text-emerald-700" aria-hidden="true">verified</span>
-            <span>Section 8 registered</span>
-          </span>
-          <span class="text-stone-300 hidden sm:inline" aria-hidden="true">•</span>
-          <span class="inline-flex items-center gap-1.5 text-stone-800">
-            <span class="material-symbols-outlined text-sm text-[#172554]" aria-hidden="true">shield</span>
-            <span>Safeguarding-led</span>
-          </span>
-          <span class="text-stone-300 hidden sm:inline" aria-hidden="true">•</span>
-          <span class="inline-flex items-center gap-1.5 text-stone-800">
-            <span class="material-symbols-outlined text-sm text-amber-800" aria-hidden="true">receipt_long</span>
-            <span>Tax verification pending</span>
-          </span>
+          <!-- Fast Intent Triage Pills: [I need help] [I want to donate] [I want to volunteer] -->
+          <div class="mb-6 p-3 sm:p-3.5 rounded-xl bg-amber-50/85 border border-amber-200/80">
+            <div class="text-[11px] font-bold text-[#526070] uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-xs text-amber-700" aria-hidden="true">bolt</span>
+              <span>Quick Action:</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              <a href="help-report.html" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white hover:bg-red-50 text-[#B91C1C] border border-red-200 text-xs font-bold shadow-2xs hover:shadow-xs transition-all min-h-[44px]">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">crisis_alert</span>
+                <span>I need help</span>
+              </a>
+              <button type="button" onclick="openDonateModal(1200)" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white hover:bg-amber-50 text-[#9A3412] border border-amber-200 text-xs font-bold shadow-2xs hover:shadow-xs transition-all cursor-pointer min-h-[44px]">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">volunteer_activism</span>
+                <span>I want to donate</span>
+              </button>
+              <a href="volunteer-partner.html" class="inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-lg bg-white hover:bg-indigo-50 text-[#172554] border border-indigo-200 text-xs font-bold shadow-2xs hover:shadow-xs transition-all min-h-[44px]">
+                <span class="material-symbols-outlined text-[16px]" aria-hidden="true">groups</span>
+                <span>I want to volunteer</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- [Trust strip]: Section 8 registered · Safeguarding-led · Tax verification pending -->
+          <div class="pt-4 border-t border-amber-300/60 flex flex-wrap items-center gap-y-2 gap-x-5 text-xs text-[#526070] font-medium">
+            <span class="inline-flex items-center gap-1.5 text-stone-800">
+              <span class="material-symbols-outlined text-sm text-emerald-700" aria-hidden="true">verified</span>
+              <span>Section 8 registered</span>
+            </span>
+            <span class="text-stone-300 hidden sm:inline" aria-hidden="true">•</span>
+            <span class="inline-flex items-center gap-1.5 text-stone-800">
+              <span class="material-symbols-outlined text-sm text-[#172554]" aria-hidden="true">shield</span>
+              <span>Safeguarding-led</span>
+            </span>
+            <span class="text-stone-300 hidden sm:inline" aria-hidden="true">•</span>
+            <span class="inline-flex items-center gap-1.5 text-stone-800">
+              <span class="material-symbols-outlined text-sm text-amber-800" aria-hidden="true">receipt_long</span>
+              <span>Tax verification pending</span>
+            </span>
+          </div>
         </div>
       </div>
 
-      <!-- Right Column: Documentary Photography Visual Frame with Live Impact Ticker -->
-      <div class="lg:col-span-5">
-        <div class="relative">
-          <!-- Subtle warm aura -->
-          <div class="absolute -inset-2 bg-gradient-to-tr from-amber-500/10 to-orange-500/10 rounded-3xl blur-xl opacity-75"></div>
-          
-          <div class="relative rounded-2xl overflow-hidden bg-white border border-slate-200/80 shadow-xl">
-            <!-- Header Bar -->
-            <div class="flex items-center justify-between px-4 py-2.5 bg-neutral-900 text-white text-xs">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping" aria-hidden="true"></span>
-                <span class="font-bold tracking-wider uppercase text-[10px] sm:text-[11px] text-emerald-300">24/7 Field Casework Active</span>
-              </div>
-              <span class="text-[10px] text-stone-400 font-medium">Rajasthan &amp; NCR Hubs</span>
+      <!-- Right Column: Open Sunlit Sky & Grounded Bottom-Right Impact Dock (No extra photos) -->
+      <div class="lg:col-span-5 flex flex-col justify-end">
+        <div class="cherish-impact-card rounded-2xl overflow-hidden">
+          <!-- Header Bar -->
+          <div class="flex items-center justify-between px-4 py-2.5 bg-[#172554] text-white text-xs">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping" aria-hidden="true"></span>
+              <span class="font-bold tracking-wider uppercase text-[10px] sm:text-[11px] text-emerald-300">24/7 Field Casework Active</span>
             </div>
+            <span class="text-[10px] text-slate-300 font-medium">Rajasthan &amp; NCR Hubs</span>
+          </div>
 
-            <!-- [Approved image] with Caption: People-centered action across education, protection, and community support. -->
-            <div class="relative aspect-[16/11] overflow-hidden group">
-              <img src="hero-bg.webp" alt="People-centered action across education, protection, and community support." class="w-full h-full object-cover object-center group-hover:scale-102 transition-transform duration-500" width="600" height="412" fetchpriority="high" />
-              <div class="absolute inset-0 bg-gradient-to-t from-neutral-950/85 via-neutral-950/25 to-transparent"></div>
-              <div class="absolute bottom-3 inset-x-3 text-white text-xs leading-snug">
-                <span class="font-bold text-amber-300">People-centered action:</span>
-                <span class="text-stone-200"> across education, protection, and community support.</span>
+          <!-- 3-Metric Ground Ledger Dock -->
+          <div class="grid grid-cols-3 divide-x divide-stone-200/80 p-4 sm:p-5 text-center">
+            <div class="px-2">
+              <div class="text-xl sm:text-2xl font-serif font-bold text-neutral-900 leading-none">
+                <span class="stat-counter" data-stat-target="142000" data-stat-suffix="+">142K+</span>
               </div>
+              <div class="text-[10px] sm:text-[11px] text-[#526070] font-medium mt-1.5">Lives Uplifted</div>
             </div>
+            <div class="px-2">
+              <div class="text-xl sm:text-2xl font-serif font-bold text-neutral-900 leading-none">
+                <span class="stat-counter" data-stat-target="85" data-stat-suffix="+">85+</span>
+              </div>
+              <div class="text-[10px] sm:text-[11px] text-[#526070] font-medium mt-1.5">Field Hubs</div>
+            </div>
+            <div class="px-2">
+              <div class="text-xl sm:text-2xl font-serif font-bold text-emerald-800 leading-none">100%</div>
+              <div class="text-[10px] sm:text-[11px] text-[#526070] font-medium mt-1.5">Direct Field Aid</div>
+            </div>
+          </div>
 
-            <!-- 3-Metric Ground Ledger Dock -->
-            <div class="grid grid-cols-3 divide-x divide-stone-100 bg-white/90 p-3 sm:p-4 text-center">
-              <div class="px-2">
-                <div class="text-xl sm:text-2xl font-serif font-bold text-neutral-900 leading-none">
-                  <span class="stat-counter" data-stat-target="142000" data-stat-suffix="+">142K+</span>
-                </div>
-                <div class="text-[10px] sm:text-[11px] text-[#526070] font-medium mt-1">Lives Uplifted</div>
-              </div>
-              <div class="px-2">
-                <div class="text-xl sm:text-2xl font-serif font-bold text-neutral-900 leading-none">
-                  <span class="stat-counter" data-stat-target="85" data-stat-suffix="+">85+</span>
-                </div>
-                <div class="text-[10px] sm:text-[11px] text-[#526070] font-medium mt-1">Field Hubs</div>
-              </div>
-              <div class="px-2">
-                <div class="text-xl sm:text-2xl font-serif font-bold text-emerald-800 leading-none">100%</div>
-                <div class="text-[10px] sm:text-[11px] text-[#526070] font-medium mt-1">Direct Field Aid</div>
-              </div>
-            </div>
-
-            <!-- Assurance Bar -->
-            <div class="px-4 py-2.5 bg-white border-t border-amber-100/80 flex items-center justify-between text-[11px] text-[#526070]">
-              <span class="flex items-center gap-1.5 font-medium">
-                <span class="material-symbols-outlined text-xs text-amber-700" aria-hidden="true">shield</span>
-                <span>Zero Overhead on Public Donations</span>
-              </span>
-              <a href="about.html#operating-doctrine" class="text-amber-800 hover:text-amber-900 font-semibold hover:underline">Audited Charter →</a>
-            </div>
+          <!-- Assurance Bar -->
+          <div class="px-4 py-2.5 bg-amber-50/70 border-t border-amber-200/70 flex items-center justify-between gap-2 text-[11px] text-[#526070]">
+            <span class="flex items-center gap-1.5 font-medium text-neutral-800">
+              <span class="material-symbols-outlined text-xs text-[#9A3412]" aria-hidden="true">shield</span>
+              <span>Zero Overhead on Public Donations</span>
+            </span>
+            <a href="about.html#operating-doctrine" class="text-[#9A3412] hover:text-[#7C2D12] font-bold hover:underline shrink-0">Audited Charter →</a>
           </div>
         </div>
       </div>
@@ -1899,6 +1909,6 @@
 <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.4/dist/confetti.browser.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/@popperjs/core@2.11.8/dist/umd/popper.min.js" crossorigin="anonymous"></script>
 <script src="https://unpkg.com/tippy.js@6" crossorigin="anonymous"></script>
-<script src="main.js?v=23"></script>
+<script src="main.js?v=24"></script>
 </body>
 </html>

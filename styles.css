@@ -97,7 +97,7 @@ body {
   font-weight: 700 !important;
 }
 
-/* Atmospheric Hero Background Layer */
+/* Atmospheric Hero Background Layer (Video Loop + Reduced-Motion Fallback) */
 .cherish-hero-bg-layer {
   position: absolute;
   inset: 0;
@@ -105,31 +105,56 @@ body {
   user-select: none;
   overflow: hidden;
   z-index: 0;
+  background-color: #FFF9F1;
 }
 
+.cherish-hero-bg-layer video.cherish-hero-video,
 .cherish-hero-bg-layer picture,
-.cherish-hero-bg-layer img {
+.cherish-hero-bg-layer img.cherish-hero-reduced-motion-img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center center;
-  opacity: 0.90;
-  filter: saturate(1.15) brightness(1.02);
-  transform: scale(1.02);
-  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
+  /* Frame cottage edge, sunlit sky with flying birds, and banyan sunbeams while cropping out bottom-right corner mark */
+  object-position: 36% 32%;
+  transform: scale(1.18);
+  transform-origin: 16% 24%;
+  filter: saturate(1.08) contrast(1.02) brightness(1.01);
 }
 
+.cherish-hero-reduced-motion-img {
+  display: none;
+}
+
+/* Directional warm editorial scrim: crisp readability on left, clear open sunlit sky & birds on center-right, grounded bottom edge */
 .cherish-hero-bg-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 249, 241, 0.45) 0%,
-    rgba(255, 249, 241, 0.15) 25%,
-    rgba(255, 249, 241, 0.4) 60%,
-    #FFF9F1 100%
-  );
+  background:
+    radial-gradient(ellipse 40% 34% at 100% 100%, rgba(23, 37, 84, 0.52) 0%, rgba(23, 37, 84, 0.16) 52%, transparent 78%),
+    linear-gradient(180deg, rgba(255, 249, 241, 0.42) 0%, rgba(255, 249, 241, 0.08) 28%, rgba(255, 249, 241, 0.10) 68%, rgba(23, 37, 84, 0.44) 100%),
+    linear-gradient(95deg, rgba(255, 249, 241, 0.90) 0%, rgba(255, 249, 241, 0.78) 44%, rgba(255, 249, 241, 0.24) 68%, rgba(255, 249, 241, 0.04) 100%);
   pointer-events: none;
+}
+
+@media (max-width: 1023px) {
+  .cherish-hero-bg-overlay {
+    background:
+      linear-gradient(180deg, rgba(255, 249, 241, 0.78) 0%, rgba(255, 249, 241, 0.46) 45%, rgba(255, 249, 241, 0.54) 78%, rgba(23, 37, 84, 0.48) 100%);
+  }
+}
+
+/* Luminous Frosted Narrative Card for WCAG AAA contrast over live video */
+.cherish-hero-narrative-panel {
+  background: rgba(255, 249, 241, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    0 20px 50px -15px rgba(23, 37, 84, 0.16),
+    0 4px 14px -3px rgba(154, 52, 18, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 /* Cherishing Hero Radiant Aura & Glassmorphic Impact Showcase */
@@ -161,13 +186,13 @@ body {
 }
 
 .cherish-impact-card {
-  background: rgba(255, 255, 255, 0.95) !important;
+  background: rgba(255, 255, 255, 0.92) !important;
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(23, 37, 84, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
   box-shadow: 
-    0 20px 50px -12px rgba(23, 37, 84, 0.08),
-    0 4px 12px -3px rgba(0, 0, 0, 0.03),
+    0 24px 54px -14px rgba(15, 23, 42, 0.28),
+    0 6px 16px -4px rgba(23, 37, 84, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
 }
 
@@ -987,6 +1012,12 @@ a[href*="tel:"]:focus-visible {
   .btn-teal:hover,
   .btn-emergency:hover {
     transform: none !important;
+  }
+  .cherish-hero-video {
+    display: none !important;
+  }
+  .cherish-hero-reduced-motion-img {
+    display: block !important;
   }
 }
 

@@ -2094,6 +2094,39 @@ function scrollToTop() {
   });
 }
 
+// --- Hero Background Looping Video Controller (Respects Reduced Motion) ---
+function initHeroBackgroundVideo() {
+  const video = document.getElementById('heroBgVideo');
+  if (!video) return;
+
+  video.muted = true;
+  video.defaultMuted = true;
+  video.playsInline = true;
+
+  const syncPlayback = () => {
+    if (prefersReducedMotion()) {
+      try { video.pause(); } catch (e) {}
+    } else {
+      const playPromise = video.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    }
+  };
+
+  syncPlayback();
+
+  if (window.matchMedia) {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => syncPlayback();
+    if (typeof mq.addEventListener === 'function') {
+      mq.addEventListener('change', onChange);
+    } else if (typeof mq.addListener === 'function') {
+      mq.addListener(onChange);
+    }
+  }
+}
+
 // --- DOM Ready Initializer ---
 document.addEventListener('DOMContentLoaded', () => {
   // Global scroll listener
@@ -2101,6 +2134,7 @@ document.addEventListener('DOMContentLoaded', () => {
     handleScrollUpdates(window.scrollY || window.pageYOffset);
   }, { passive: true });
 
+  initHeroBackgroundVideo();
   initLenisSmoothScroll();
   initAOSAnimations();
   initCountUpMetrics();

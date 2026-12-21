@@ -3,7 +3,7 @@
  * Adheres strictly to AGENTS.md, DESIGN-SYSTEM.md, FORMS-SPEC.md & SAFEGUARDING-AND-LEGAL.md
  * 
  * Strict Compliance:
- * - taxInfo.verified === false: Displays exactly "Tax exemption verification pending statutory filing."
+ * - taxInfo.verified === true: Section 80G tax exemption active (URN: TBD - Foundation to provide); 12A/FCRA remain unverified/hidden.
  * - Zero client GPS tracking or device location sniffing
  * - Zero fake case IDs, zero fake receipt numbers, zero invented guarantees
  * - Zero production logging of distress narratives or victim identities
@@ -21,8 +21,9 @@ const siteConfig = {
   roc: "ROC Jaipur",
   registeredOffice: "Plot No 45, Shyam Vihar Colony, Near Ganesh Temple, Jagatpura, Jaipur, Rajasthan — 302017",
   taxInfo: {
-    verified: false, // STRICT TAX GATE: When false, no 80G/12A claims permitted
-    verificationStatusNote: "Tax exemption verification pending statutory filing."
+    verified: true, // STRICT TAX GATE: Section 80G approved (12A/FCRA remain unverified/hidden)
+    section80GRegNo: "TBD - Foundation to provide",
+    verificationStatusNote: "Eligible for Section 80G Tax Exemption (URN: TBD - Foundation to provide)."
   },
   emergencyHelplines: {
     childline: "1098",
@@ -737,7 +738,7 @@ function createDonateModal() {
               <input type="tel" id="modalDonorPhone" name="donorPhone" required pattern="[6-9][0-9]{9}" placeholder="10-digit mobile" class="form-input-field">
             </div>
             <div>
-              <label for="modalDonorPAN" class="block text-xs font-semibold text-neutral-700 mb-1">PAN Number (Optional)</label>
+              <label for="modalDonorPAN" class="block text-xs font-semibold text-neutral-700 mb-1">PAN Number (Optional — for 80G Receipt)</label>
               <input type="text" id="modalDonorPAN" name="donorPAN" pattern="[A-Z]{5}[0-9]{4}[A-Z]{1}" placeholder="ABCDE1234F" class="form-input-field uppercase">
             </div>
           </div>

@@ -106,8 +106,8 @@ assert(contactContent.includes('id="honeypot_url"'), 'contact-faq.html has honey
 // 4. Verifying main.js & styles.css
 console.log('\n4. Verifying main.js & styles.css Core Guards...');
 const mainJs = fs.readFileSync(path.join(ROOT_DIR, 'main.js'), 'utf8');
-assert(mainJs.includes('verified: false'), 'main.js enforces siteConfig.taxInfo.verified === false');
-assert(mainJs.includes('Tax exemption verification pending statutory filing.'), 'main.js defines exact statutory note');
+assert(mainJs.includes('verified: true'), 'main.js enforces siteConfig.taxInfo.verified === true');
+assert(mainJs.includes('Eligible for Section 80G Tax Exemption'), 'main.js defines verified Section 80G status note');
 assert(mainJs.includes('checkRateLimit'), 'main.js implements edge rate limiting');
 assert(mainJs.includes('handleFocusTrap'), 'main.js implements accessible focus trapping');
 assert(mainJs.includes('prefersReducedMotion'), 'main.js implements prefers-reduced-motion checks');
